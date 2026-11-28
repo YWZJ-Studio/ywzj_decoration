@@ -8,14 +8,25 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.ywzj.decoration.all.AllItems;
 import org.ywzj.decoration.blockentity.DecorationBlockEntity;
 import org.ywzj.decoration.pojo.DecorationAction;
 
-import java.util.function.Supplier;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import org.ywzj.decoration.YwzjDecoration;
 
-public class ClientDecorationAction extends DecorationAction {
+public class ClientDecorationAction extends DecorationAction implements CustomPacketPayload {
+
+    public static final Type<ClientDecorationAction> TYPE = new Type<>(YwzjDecoration.modLocation("decoration_action"));
+    public static final StreamCodec<FriendlyByteBuf, ClientDecorationAction> CODEC = StreamCodec.ofMember(ClientDecorationAction::encode, ClientDecorationAction::decode);
+
+    @Override
+    public Type<ClientDecorationAction> type() {
+        return TYPE;
+    }
+
 
     private static final double MAX_INTERACT_DISTANCE_SQR = 64.0D;
 
@@ -53,11 +64,9 @@ public class ClientDecorationAction extends DecorationAction {
         buf.writeFloat(zRot);
     }
 
-    public static void onClientMessageReceived(ClientDecorationAction message, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context context = ctxSupplier.get();
-        context.setPacketHandled(true);
+    public static void onClientMessageReceived(ClientDecorationAction message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
+            ServerPlayer player = (ServerPlayer) context.player();
             if (player == null || player.isSpectator()) {
                 return;
             }

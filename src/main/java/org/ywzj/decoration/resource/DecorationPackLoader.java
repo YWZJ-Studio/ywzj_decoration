@@ -2,20 +2,22 @@ package org.ywzj.decoration.resource;
 
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonSyntaxException;
-import cpw.mods.jarhandling.SecureJar;
-import net.minecraft.SharedConstants;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.server.packs.CompositePackResources;
+import net.minecraft.server.packs.FilePackResources;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackLocationInfo;
+import net.minecraft.server.packs.PackSelectionConfig;
+import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.resources.IoSupplier;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.resource.DelegatingPackResources;
-import net.minecraftforge.resource.PathPackResources;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLPaths;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 import org.apache.maven.artifact.versioning.ArtifactVersion;
@@ -38,11 +40,10 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-public enum DecorationPackLoader implements RepositorySource {
+public enum DecorationPackLoader {
 
     INSTANCE;
     private static final Marker MARKER = MarkerManager.getMarker("DecorationPackFinder");
-    public PackType packType;
     private static final String PACK_META_FILE = "decoration_pack.meta.json";
     private static final String DEFAULT_DECORATION_PACK_PATH = "default_decoration";
     private static final Path DECORATION_PACKS_PATH = FMLPaths.GAMEDIR.get().resolve("limitless_decoration");
@@ -61,13 +62,6 @@ public enum DecorationPackLoader implements RepositorySource {
             }
         } catch (Exception exception) {
             YwzjDecoration.LOGGER.warn(MARKER, "Failed to init decoration resource directory...", exception);
-        }
-    }
-
-    @Override
-    public void loadPacks(Consumer<Pack> pOnLoad) {
-        for (Pack pack : decorationPacksAsResource()) {
-            pOnLoad.accept(pack);
         }
     }
 
@@ -107,78 +101,72 @@ public enum DecorationPackLoader implements RepositorySource {
         GetJarResources.copyModDirectory("/" + DEFAULT_DECORATION_PACK_PATH, defaultDecorationPackPath);
     }
 
-    private List<Pack> decorationPacksAsResource() {
-        List<Pack> packs = new ArrayList<>();
-        List<PathPackResources> extensionPacks = new ArrayList<>();
-        for (DecorationPack decorationPack : decorationPacks) {
-            PathPackResources packResources = new PathPackResources(decorationPack.meta.getNamespace(), false, decorationPack.path) {
-
-                private final SecureJar secureJar = SecureJar.from(decorationPack.path);
-                private final Map<ResourceLocation, byte[]> generatedResources = packType == PackType.CLIENT_RESOURCES
-                        ? DecorationItemModelResources.create(decorationPack.listDecorations(),
-                                location -> super.getResource(PackType.CLIENT_RESOURCES, location))
-                        : Map.of();
-
-                protected Path resolve(String... paths) {
-                    if (paths.length < 1) {
-                        throw new IllegalArgumentException("Missing path");
-                    } else {
-                        return this.secureJar.getPath(String.join("/", paths));
-                    }
+    public void loadPacks(PackType type, Consumer<Pack> output) {
+        for (DecorationPack decoration : decorationPacks) {
+            PackMeta meta = decoration.meta();
+            var location = new PackLocationInfo("ywzj_decoration_resources_" + meta.getNamespace(),
+                    Component.translatable(meta.getTitle()), PackSource.BUILT_IN, Optional.empty());
+            Pack.ResourcesSupplier files = Files.isDirectory(decoration.path())
+                    ? new PathPackResources.PathResourcesSupplier(decoration.path())
+                    : new FilePackResources.FileResourcesSupplier(decoration.path());
+            var metadata = new Pack.Metadata(Component.translatable(meta.getDescription()),
+                    PackCompatibility.COMPATIBLE, FeatureFlagSet.of(), List.of(), false);
+            Pack.ResourcesSupplier resources = new Pack.ResourcesSupplier() {
+                @Override
+                public PackResources openPrimary(PackLocationInfo info) {
+                    PackResources base = files.openPrimary(info);
+                    return type == PackType.CLIENT_RESOURCES ? withItemModels(base, decoration) : base;
                 }
 
-                public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-                    byte[] generated = type == PackType.CLIENT_RESOURCES ? generatedResources.get(location) : null;
-                    if (generated != null) {
-                        return () -> new ByteArrayInputStream(generated);
-                    }
-                    return super.getResource(type, location);
+                @Override
+                public PackResources openFull(PackLocationInfo info, Pack.Metadata metadata) {
+                    return openPrimary(info);
                 }
-
-                public Set<String> getNamespaces(PackType type) {
-                    Set<String> namespaces = new HashSet<>(super.getNamespaces(type));
-                    if (type == PackType.CLIENT_RESOURCES) {
-                        generatedResources.keySet().forEach(location -> namespaces.add(location.getNamespace()));
-                    }
-                    return namespaces;
-                }
-
-                public void listResources(PackType type, String namespace, String path, ResourceOutput resourceOutput) {
-                    super.listResources(type, namespace, path, (location, resource) -> {
-                        if (type != PackType.CLIENT_RESOURCES || !generatedResources.containsKey(location)) {
-                            resourceOutput.accept(location, resource);
-                        }
-                    });
-                    if (type == PackType.CLIENT_RESOURCES) {
-                        String prefix = path.isEmpty() ? "" : path + "/";
-                        for (Map.Entry<ResourceLocation, byte[]> entry : generatedResources.entrySet()) {
-                            ResourceLocation location = entry.getKey();
-                            if (location.getNamespace().equals(namespace) && location.getPath().startsWith(prefix)) {
-                                resourceOutput.accept(location, () -> new ByteArrayInputStream(entry.getValue()));
-                            }
-                        }
-                    }
-                }
-
             };
-            extensionPacks.add(packResources);
-            Pack pack = Pack.readMetaAndCreate("ywzj_decoration_resources_" + decorationPack.meta.getNamespace(),
-                    Component.translatable(decorationPack.meta.getTitle()),
-                    true,
-                    (id) -> new DelegatingPackResources(id,
-                            false,
-                            new PackMetadataSection(Component.translatable(decorationPack.meta.getDescription()),
-                                    SharedConstants.getCurrentVersion().getPackVersion(packType)), extensionPacks) {
-                        public IoSupplier<InputStream> getRootResource(String... paths) {
-                            if (paths.length == 1 && paths[0].equals("pack.png")) {
-                                return packResources.getRootResource("pack.png");
-                            }
-                            return null;
-                        }
-                    }, packType, Pack.Position.BOTTOM, PackSource.BUILT_IN);
-            packs.add(pack);
+            output.accept(new Pack(location, resources, metadata, new PackSelectionConfig(true, Pack.Position.BOTTOM, false)));
         }
-        return packs;
+    }
+
+    private static PackResources withItemModels(PackResources base, DecorationPack decoration) {
+        Map<ResourceLocation, byte[]> generatedResources = DecorationItemModelResources.create(decoration.listDecorations(),
+                location -> base.getResource(PackType.CLIENT_RESOURCES, location));
+        return new CompositePackResources(base, List.of()) {
+            @Override
+            public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
+                byte[] generated = type == PackType.CLIENT_RESOURCES ? generatedResources.get(location) : null;
+                if (generated != null) {
+                    return () -> new ByteArrayInputStream(generated);
+                }
+                return super.getResource(type, location);
+            }
+
+            @Override
+            public Set<String> getNamespaces(PackType type) {
+                Set<String> namespaces = new HashSet<>(super.getNamespaces(type));
+                if (type == PackType.CLIENT_RESOURCES) {
+                    generatedResources.keySet().forEach(location -> namespaces.add(location.getNamespace()));
+                }
+                return namespaces;
+            }
+
+            @Override
+            public void listResources(PackType type, String namespace, String path, ResourceOutput resourceOutput) {
+                super.listResources(type, namespace, path, (location, resource) -> {
+                    if (type != PackType.CLIENT_RESOURCES || !generatedResources.containsKey(location)) {
+                        resourceOutput.accept(location, resource);
+                    }
+                });
+                if (type == PackType.CLIENT_RESOURCES) {
+                    String prefix = path.isEmpty() ? "" : path + "/";
+                    for (Map.Entry<ResourceLocation, byte[]> entry : generatedResources.entrySet()) {
+                        ResourceLocation location = entry.getKey();
+                        if (location.getNamespace().equals(namespace) && location.getPath().startsWith(prefix)) {
+                            resourceOutput.accept(location, () -> new ByteArrayInputStream(entry.getValue()));
+                        }
+                    }
+                }
+            }
+        };
     }
 
     private static DecorationPack fromDirPath(Path path) {
@@ -314,7 +302,7 @@ public enum DecorationPackLoader implements RepositorySource {
                             .filter(file -> file.getFileName().toString().endsWith(".json"))
                             .forEach(file -> {
                                 String relative = displayDir.relativize(file).toString().replace('\\', '/');
-                                decorations.add(new ResourceLocation(meta.getNamespace(),
+                                decorations.add(ResourceLocation.fromNamespaceAndPath(meta.getNamespace(),
                                         relative.substring(0, relative.length() - ".json".length())));
                             });
                 } catch (IOException exception) {
@@ -328,7 +316,7 @@ public enum DecorationPackLoader implements RepositorySource {
                             .filter(name -> name.startsWith(prefix) && name.endsWith(".json"))
                             .forEach(name -> {
                                 String relative = name.substring(prefix.length());
-                                decorations.add(new ResourceLocation(meta.getNamespace(),
+                                decorations.add(ResourceLocation.fromNamespaceAndPath(meta.getNamespace(),
                                         relative.substring(0, relative.length() - ".json".length())));
                             });
                 } catch (IOException exception) {

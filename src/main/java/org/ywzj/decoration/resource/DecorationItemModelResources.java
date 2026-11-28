@@ -21,7 +21,7 @@ import java.util.function.Function;
 @SuppressWarnings("removal")
 final class DecorationItemModelResources {
 
-    private static final ResourceLocation BLOCK_ATLAS = new ResourceLocation("minecraft", "atlases/blocks.json");
+    private static final ResourceLocation BLOCK_ATLAS = ResourceLocation.fromNamespaceAndPath("minecraft", "atlases/blocks.json");
     private static final byte[] BEDROCK_MODEL = "{\"parent\":\"ywzj_decoration:shared/sewn_decoration\"}".getBytes(StandardCharsets.UTF_8);
 
     static Map<ResourceLocation, byte[]> create(List<ResourceLocation> displays,
@@ -29,23 +29,23 @@ final class DecorationItemModelResources {
         Map<ResourceLocation, byte[]> generated = new LinkedHashMap<>();
         Set<ResourceLocation> sprites = new LinkedHashSet<>();
         for (ResourceLocation display : displays) {
-            ResourceLocation model = new ResourceLocation(display.getNamespace(), "models/item/" + display.getPath() + ".json");
+            ResourceLocation model = ResourceLocation.fromNamespaceAndPath(display.getNamespace(), "models/item/" + display.getPath() + ".json");
             // An explicit item model supplied by the pack always takes precedence.
             if (resources.apply(model) != null) {
                 continue;
             }
             byte[] modelJson = BEDROCK_MODEL;
-            ResourceLocation displayFile = new ResourceLocation(display.getNamespace(),
+            ResourceLocation displayFile = ResourceLocation.fromNamespaceAndPath(display.getNamespace(),
                     "display/decoration/" + display.getPath() + ".json");
             try {
                 JsonObject definition = readJson(resources.apply(displayFile));
                 if (definition.has("slot_texture") && !definition.get("slot_texture").isJsonNull()) {
-                    ResourceLocation texture = new ResourceLocation(definition.get("slot_texture").getAsString());
+                    ResourceLocation texture = ResourceLocation.parse(definition.get("slot_texture").getAsString());
                     String path = texture.getPath();
                     if (!path.startsWith("textures/") || !path.endsWith(".png") || path.length() <= 13) {
                         throw new IllegalArgumentException("slot_texture must point to textures/<path>.png: " + texture);
                     }
-                    ResourceLocation sprite = new ResourceLocation(texture.getNamespace(), path.substring(9, path.length() - 4));
+                    ResourceLocation sprite = ResourceLocation.fromNamespaceAndPath(texture.getNamespace(), path.substring(9, path.length() - 4));
                     JsonObject itemModel = new JsonObject();
                     itemModel.addProperty("parent", "ywzj_decoration:shared/generated_decoration");
                     JsonObject textures = new JsonObject();
@@ -61,7 +61,7 @@ final class DecorationItemModelResources {
         }
 
         if (!sprites.isEmpty()) {
-            // Model texture references alone do not stitch arbitrary texture directories in 1.20.
+            // Model texture references alone do not stitch arbitrary texture directories.
             // Merge with this pack's atlas so its existing sources remain available.
             JsonObject atlas;
             try {

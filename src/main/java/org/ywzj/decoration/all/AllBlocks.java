@@ -4,21 +4,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.Registries;
+import java.util.function.Supplier;
 import org.ywzj.decoration.YwzjDecoration;
 import org.ywzj.decoration.block.DecorationBlock;
 import org.ywzj.decoration.block.SewingMachineBlock;
 
-import java.util.function.Supplier;
 
 public class AllBlocks {
 
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, YwzjDecoration.MOD_ID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, YwzjDecoration.MOD_ID);
 
-    public static final RegistryObject<Block> DECORATION_BLOCK = registerBlock("decoration_block",
+    public static final Supplier<Block> DECORATION_BLOCK = registerBlock("decoration_block",
             () -> new DecorationBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.WOOL)
                     .sound(SoundType.WOOL)
@@ -27,7 +26,7 @@ public class AllBlocks {
                     .noOcclusion()
                     .isViewBlocking((state, level, pos) -> false)));
 
-    public static final RegistryObject<Block> SEWING_MACHINE = registerBlock("sewing_machine",
+    public static final Supplier<Block> SEWING_MACHINE = registerBlock("sewing_machine",
             () -> new SewingMachineBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .sound(SoundType.METAL)
@@ -35,7 +34,7 @@ public class AllBlocks {
                     .noOcclusion()
                     .isViewBlocking((state, level, pos) -> false)));
 
-    public static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
+    public static <T extends Block> Supplier<T> registerBlock(String name, Supplier<T> block) {
         return BLOCKS.register(name, block);
     }
 

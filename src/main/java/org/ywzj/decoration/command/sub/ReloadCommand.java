@@ -10,8 +10,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import org.apache.commons.lang3.time.StopWatch;
 import org.ywzj.decoration.client.resource.ClientAssetsManager;
 import org.ywzj.decoration.custom.CommonAssetsManager;
@@ -30,13 +30,9 @@ public class ReloadCommand {
 
     private static int reload(CommandContext<CommandSourceStack> context) {
         StopWatch watch = StopWatch.createStarted();
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
-            LocalPlayer player = Minecraft.getInstance().player;
-            ClientAssetsManager.INSTANCE.reload(Minecraft.getInstance().getResourceManager());
-            if (player != null && player.connection != null) {
-                CreativeModeTabs.tryRebuildTabContents(player.connection.enabledFeatures(), true, player.level().registryAccess());
-            }
-        });
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            Minecraft.getInstance().execute(ReloadCommand::reloadClient);
+        }
         MinecraftServer server = context.getSource().getServer();
         CommonAssetsManager.reload(server.getResourceManager());
         watch.stop();
@@ -45,4 +41,11 @@ public class ReloadCommand {
         return Command.SINGLE_SUCCESS;
     }
 
+    private static void reloadClient() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        ClientAssetsManager.INSTANCE.reload(Minecraft.getInstance().getResourceManager());
+        if (player != null && player.connection != null) {
+            CreativeModeTabs.tryRebuildTabContents(player.connection.enabledFeatures(), true, player.level().registryAccess());
+        }
+    }
 }

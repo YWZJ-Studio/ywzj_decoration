@@ -9,11 +9,13 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.ywzj.decoration.item.PlainTextureItem;
 
 import javax.annotation.Nonnull;
@@ -34,7 +36,7 @@ public class PlainTextureItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (!(itemStack.getItem() instanceof PlainTextureItem)) {
             return;
         }
-        CompoundTag tag = itemStack.getOrCreateTag();
+        CompoundTag tag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         ResourceLocation textureLocation = tag.contains(PlainTextureItem.TAG_TEXTURE)
                 ? ResourceLocation.tryParse(tag.getString(PlainTextureItem.TAG_TEXTURE))
                 : null;
@@ -45,7 +47,7 @@ public class PlainTextureItemRenderer extends BlockEntityWithoutLevelRenderer {
         try {
             poseStack.translate(0.5D, 0.5D, 0.5D);
             VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(textureLocation));
-            PLAIN_TEXTURE_ITEM_MODEL.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            PLAIN_TEXTURE_ITEM_MODEL.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
         } finally {
             poseStack.popPose();
         }

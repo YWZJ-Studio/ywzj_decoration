@@ -2,15 +2,26 @@ package org.ywzj.decoration.network.message;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.ywzj.decoration.custom.DecorationData;
 import org.ywzj.decoration.custom.Decorations;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import org.ywzj.decoration.YwzjDecoration;
 
-public class ServerDecorationData {
+public class ServerDecorationData implements CustomPacketPayload {
+
+    public static final Type<ServerDecorationData> TYPE = new Type<>(YwzjDecoration.modLocation("decoration_data"));
+    public static final StreamCodec<FriendlyByteBuf, ServerDecorationData> CODEC = StreamCodec.ofMember(ServerDecorationData::encode, ServerDecorationData::decode);
+
+    @Override
+    public Type<ServerDecorationData> type() {
+        return TYPE;
+    }
+
 
     public Map<ResourceLocation, DecorationData> data = Map.of();
 
@@ -42,9 +53,7 @@ public class ServerDecorationData {
         });
     }
 
-    public static void onServerMessageReceived(ServerDecorationData message, Supplier<NetworkEvent.Context> ctxSupplier) {
-        NetworkEvent.Context context = ctxSupplier.get();
-        context.setPacketHandled(true);
+    public static void onServerMessageReceived(ServerDecorationData message, IPayloadContext context) {
         context.enqueueWork(() -> Decorations.setClientData(message.data));
     }
 

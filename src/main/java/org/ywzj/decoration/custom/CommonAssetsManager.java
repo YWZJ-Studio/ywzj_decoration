@@ -1,17 +1,16 @@
 package org.ywzj.decoration.custom;
 
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.ywzj.decoration.YwzjDecoration;
-import org.ywzj.decoration.network.Channel;
 import org.ywzj.decoration.network.message.ServerDecorationData;
 
-@Mod.EventBusSubscriber(modid = YwzjDecoration.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = YwzjDecoration.MOD_ID)
 public class CommonAssetsManager {
 
     private static DecorationDataManager decorationDataManager;
@@ -32,9 +31,9 @@ public class CommonAssetsManager {
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         ServerDecorationData packet = new ServerDecorationData(Decorations.getServerData());
         if (event.getPlayer() != null) {
-            Channel.CHANNEL.send(PacketDistributor.PLAYER.with(event::getPlayer), packet);
+            PacketDistributor.sendToPlayer(event.getPlayer(), packet);
         } else {
-            Channel.CHANNEL.send(PacketDistributor.ALL.noArg(), packet);
+            PacketDistributor.sendToAllPlayers(packet);
         }
     }
 
@@ -42,7 +41,7 @@ public class CommonAssetsManager {
         if (decorationDataManager != null) {
             decorationDataManager.apply(decorationDataManager.prepare(resourceManager, null), resourceManager, null);
         }
-        Channel.CHANNEL.send(PacketDistributor.ALL.noArg(), new ServerDecorationData(Decorations.getServerData()));
+        PacketDistributor.sendToAllPlayers(new ServerDecorationData(Decorations.getServerData()));
     }
 
 }

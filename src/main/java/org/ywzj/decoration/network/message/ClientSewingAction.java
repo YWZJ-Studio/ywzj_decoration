@@ -3,14 +3,25 @@ package org.ywzj.decoration.network.message;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.ywzj.decoration.blockentity.SewingMachineBlockEntity;
 import org.ywzj.decoration.menu.SewingMachineMenu;
 import org.ywzj.decoration.recipe.SewingRecipe;
 
-import java.util.function.Supplier;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.codec.StreamCodec;
+import org.ywzj.decoration.YwzjDecoration;
 
-public record ClientSewingAction(int containerId, ResourceLocation recipeId) {
+public record ClientSewingAction(int containerId, ResourceLocation recipeId) implements CustomPacketPayload {
+
+    public static final Type<ClientSewingAction> TYPE = new Type<>(YwzjDecoration.modLocation("sewing_action"));
+    public static final StreamCodec<FriendlyByteBuf, ClientSewingAction> CODEC = StreamCodec.ofMember(ClientSewingAction::encode, ClientSewingAction::decode);
+
+    @Override
+    public Type<ClientSewingAction> type() {
+        return TYPE;
+    }
+
 
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeVarInt(containerId);
@@ -21,11 +32,9 @@ public record ClientSewingAction(int containerId, ResourceLocation recipeId) {
         return new ClientSewingAction(buffer.readVarInt(), buffer.readResourceLocation());
     }
 
-    public static void handle(ClientSewingAction message, Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context context = supplier.get();
-        context.setPacketHandled(true);
+    public static void handle(ClientSewingAction message, IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = context.getSender();
+            ServerPlayer player = (ServerPlayer) context.player();
             if (player == null || player.isSpectator()
                     || !(player.containerMenu instanceof SewingMachineMenu menu)
                     || menu.containerId != message.containerId || !menu.stillValid(player)
@@ -37,7 +46,7 @@ public record ClientSewingAction(int containerId, ResourceLocation recipeId) {
                 return;
             }
             var recipe = player.level().getRecipeManager().byKey(message.recipeId).orElse(null);
-            if (!(recipe instanceof SewingRecipe sewing)) {
+            if (recipe == null || !(recipe.value() instanceof SewingRecipe sewing)) {
                 return;
             }
             int[] consumption = sewing.planConsumption(player.getInventory());

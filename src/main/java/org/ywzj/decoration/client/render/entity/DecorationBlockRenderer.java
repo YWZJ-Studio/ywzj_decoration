@@ -19,8 +19,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.ywzj.decoration.blockentity.DecorationBlockEntity;
 import org.ywzj.decoration.client.resource.ClientAssetsManager;
 import org.ywzj.decoration.client.resource.display.BaseDisplay;
@@ -32,6 +32,11 @@ import java.util.WeakHashMap;
 
 @OnlyIn(Dist.CLIENT)
 public class DecorationBlockRenderer implements BlockEntityRenderer<DecorationBlockEntity> {
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(DecorationBlockEntity entity) {
+        return entity.getRenderBoundingBox();
+    }
 
     private static final String INTERACTION_ANIMATION_NAME = "animation.use";
 

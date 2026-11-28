@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
-import net.minecraft.world.InteractionHand;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -19,12 +19,18 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.network.NetworkHooks;
 import org.ywzj.decoration.blockentity.SewingMachineBlockEntity;
 
 import javax.annotation.Nullable;
 
 public class SewingMachineBlock extends BaseEntityBlock {
+    private static final MapCodec<SewingMachineBlock> CODEC = simpleCodec(SewingMachineBlock::new);
+
+    @Override
+    protected MapCodec<SewingMachineBlock> codec() {
+        return CODEC;
+    }
+
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape NORTH_SOUTH = Block.box(0, 0, 5, 16, 14, 11);
@@ -67,11 +73,10 @@ public class SewingMachineBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer
                 && level.getBlockEntity(pos) instanceof SewingMachineBlockEntity machine) {
-            NetworkHooks.openScreen(serverPlayer, machine, pos);
+            serverPlayer.openMenu(machine, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

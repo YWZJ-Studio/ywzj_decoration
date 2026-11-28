@@ -3,10 +3,12 @@ package org.ywzj.decoration.item;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.ywzj.decoration.client.render.item.PlainTextureItemRenderer;
 
 import java.util.function.Consumer;
@@ -21,9 +23,9 @@ public class PlainTextureItem extends Item {
 
     public ItemStack createInstance(ResourceLocation textureLocation) {
         ItemStack itemStack = new ItemStack(this);
-        CompoundTag tag = itemStack.getOrCreateTag();
+        CompoundTag tag = itemStack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         tag.putString(TAG_TEXTURE, textureLocation.toString());
-        itemStack.setTag(tag);
+        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         return itemStack;
     }
 

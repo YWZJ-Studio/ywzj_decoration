@@ -13,14 +13,13 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.joml.Matrix4f;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.ywzj.decoration.blockentity.DecorationBlockEntity;
 import org.ywzj.decoration.client.resource.ClientAssetsManager;
 import org.ywzj.decoration.client.resource.display.BaseDisplay;
 import org.ywzj.decoration.client.resource.display.DecorationBedrockModel;
-import org.ywzj.decoration.network.Channel;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.ywzj.decoration.network.message.ClientDecorationAction;
 
 import java.util.Locale;
@@ -228,14 +227,14 @@ public class DecorationSettingsScreen extends ApricityScreen {
         update.xRot = decoration.getXRot();
         update.yRot = decoration.getYRot();
         update.zRot = decoration.getZRot();
-        Channel.CHANNEL.sendToServer(update);
+        PacketDistributor.sendToServer(update);
     }
 
     private void removeDecoration() {
         ClientDecorationAction update = new ClientDecorationAction();
         update.action = ClientDecorationAction.Action.REMOVE;
         update.pos = decoration.getBlockPos();
-        Channel.CHANNEL.sendToServer(update);
+        PacketDistributor.sendToServer(update);
     }
 
     @Override
@@ -265,7 +264,7 @@ public class DecorationSettingsScreen extends ApricityScreen {
         poseStack.pushPose();
         try {
             poseStack.translate(bounds.centerX() + viewShiftX, bounds.centerY() + viewShiftY, 512.0D);
-            poseStack.mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
+            poseStack.scale(scale, scale, -scale);
             poseStack.mulPose(Axis.XP.rotationDegrees(viewRotX));
             poseStack.mulPose(Axis.YP.rotationDegrees(viewRotY));
             poseStack.translate(-0.5D, -0.5D, -0.5D);
@@ -346,13 +345,13 @@ public class DecorationSettingsScreen extends ApricityScreen {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         Bounds bounds = getPreviewBounds();
         if (bounds != null && bounds.contains(mouseX, mouseY)) {
             viewScale = Mth.clamp(viewScale * (float) Math.pow(1.1D, delta), 0.1F, 10.0F);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontal, delta);
     }
 
     @Override

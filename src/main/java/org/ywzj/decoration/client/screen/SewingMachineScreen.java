@@ -12,7 +12,7 @@ import com.sighs.apricityui.screen.ApricityScreen;
 import com.sighs.apricityui.slot.ItemStackExpressionCompiler;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -22,12 +22,11 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import org.ywzj.decoration.all.AllRecipes;
 import org.ywzj.decoration.client.resource.ClientAssetsManager;
 import org.ywzj.decoration.client.resource.display.BaseDisplay;
 import org.ywzj.decoration.client.resource.display.DecorationBedrockModel;
-import org.ywzj.decoration.network.Channel;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.ywzj.decoration.network.message.ClientSewingAction;
 import org.ywzj.decoration.recipe.SewingIngredient;
 import org.ywzj.decoration.recipe.SewingRecipe;
@@ -41,7 +40,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
     private static final float PREVIEW_DEFAULT_YAW = -30;
     private static final double PREVIEW_FILL = 0.8D;
     private final ApricityContainerMenu menu;
-    private final List<SewingRecipe> allRecipes = new ArrayList<>();
+    private final List<RecipeHolder<SewingRecipe>> allRecipes = new ArrayList<>();
     private final List<RecipeEntry> recipeEntries = new ArrayList<>();
     private final List<MaterialView> materialViews = new ArrayList<>();
     private final List<ItemStack> inventorySnapshot = new ArrayList<>();
@@ -57,7 +56,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
     private Element outputItem;
     private Element outputButton;
     private Element search;
-    private SewingRecipe selected;
+    private RecipeHolder<SewingRecipe> selected;
     private String filter = "";
     private String appliedQuery;
     private Boolean shownCraftReady;
@@ -110,7 +109,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         if (minecraft != null && minecraft.level != null) {
             allRecipes.addAll(minecraft.level.getRecipeManager().getAllRecipesFor(AllRecipes.SEWING.get()));
         }
-        allRecipes.sort(Comparator.comparing(this::recipeName).thenComparing(recipe -> recipe.getId().toString()));
+        allRecipes.sort(Comparator.comparing(this::recipeName).thenComparing(recipe -> recipe.id().toString()));
         buildCatalog();
         if (search != null) {
             search.setValue(filter);
@@ -129,15 +128,15 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         return document.getElementById(id);
     }
 
-    private String recipeName(SewingRecipe recipe) {
-        return recipe.getResultItem(RegistryAccess.EMPTY).getHoverName().getString();
+    private String recipeName(RecipeHolder<SewingRecipe> recipe) {
+        return recipe.value().result().getHoverName().getString();
     }
 
     private void buildCatalog() {
         recipeEntries.clear();
         if (recipeList == null) return;
         recipeList.setTextContent("");
-        for (SewingRecipe recipe : allRecipes) {
+        for (RecipeHolder<SewingRecipe> recipe : allRecipes) {
             Element entry = document.createElement("div");
             entry.setClassName("list-group-item recipe-entry");
             Element label = document.createElement("div");
@@ -147,7 +146,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
             entry.appendChild(label);
             entry.addEventListener("click", event -> select(recipe));
             recipeList.appendChild(entry);
-            String searchText = (name + " " + recipe.getId() + " " + recipe.getDisplayId()).toLowerCase(Locale.ROOT);
+            String searchText = (name + " " + recipe.id() + " " + recipe.value().getDisplayId()).toLowerCase(Locale.ROOT);
             recipeEntries.add(new RecipeEntry(recipe, entry, searchText));
         }
     }
@@ -159,8 +158,8 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         appliedQuery = query;
 
         int visible = 0;
-        SewingRecipe first = null;
-        SewingRecipe retained = null;
+        RecipeHolder<SewingRecipe> first = null;
+        RecipeHolder<SewingRecipe> retained = null;
         for (RecipeEntry entry : recipeEntries) {
             boolean show = entry.searchText.contains(query);
             entry.element.setInlineStyleProperty("display", show ? "flex" : "none");
@@ -168,7 +167,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
             if (show) {
                 visible++;
                 if (first == null) first = entry.recipe;
-                if (selected != null && entry.recipe.getId().equals(selected.getId())) retained = entry.recipe;
+                if (selected != null && entry.recipe.id().equals(selected.id())) retained = entry.recipe;
             }
         }
         setText(recipeCount, visible + "/" + allRecipes.size());
@@ -176,7 +175,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         select(retained != null ? retained : first);
     }
 
-    private void select(SewingRecipe recipe) {
+    private void select(RecipeHolder<SewingRecipe> recipe) {
         boolean changed = selected != recipe;
         selected = recipe;
         for (RecipeEntry entry : recipeEntries) {
@@ -201,7 +200,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
                 : recipeName(selected));
         if (selected != null) {
             if (materials != null) {
-                for (SewingIngredient input : selected.getMaterials()) createMaterialRow(input);
+                for (SewingIngredient input : selected.value().getMaterials()) createMaterialRow(input);
             }
         }
         updateMaterialCounts();
@@ -227,7 +226,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         if (selected == null) return;
         PreviewBounds bounds = getPreviewBounds();
         if (bounds == null) return;
-        BaseDisplay display = ClientAssetsManager.INSTANCE.getDecorationDisplay(selected.getDisplayId()).orElse(null);
+        BaseDisplay display = ClientAssetsManager.INSTANCE.getDecorationDisplay(selected.value().getDisplayId()).orElse(null);
         if (display == null) return;
         DecorationBedrockModel model = display.getModel();
         ResourceLocation texture = display.getTexture();
@@ -251,7 +250,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         try {
             poseStack.translate((bounds.left + bounds.right) / 2 + previewPanX * bounds.width(),
                     (bounds.top + bounds.bottom) / 2 + previewPanY * bounds.height(), 512.0D);
-            poseStack.mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
+            poseStack.scale(scale, scale, -scale);
             poseStack.mulPose(Axis.XP.rotationDegrees(previewRotationX));
             poseStack.mulPose(Axis.YP.rotationDegrees(previewRotationY));
             poseStack.translate(-center.x, -center.y, -center.z);
@@ -315,13 +314,13 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double delta) {
         PreviewBounds bounds = getPreviewBounds();
         if (!hasControlDown() && selected != null && bounds != null && bounds.contains(mouseX, mouseY)) {
             previewZoom = Mth.clamp(previewZoom * Math.pow(1.1D, delta), 0.25D, 4.0D);
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, horizontal, delta);
     }
 
     private record PreviewBounds(double left, double top, double right, double bottom) {
@@ -402,7 +401,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
                 view.shownOwned = owned;
             }
         }
-        hasMaterials = selected != null && selected.planConsumption(menu.getPlayerInventory()) != null;
+        hasMaterials = selected != null && selected.value().planConsumption(menu.getPlayerInventory()) != null;
     }
 
     private void updateOutput(boolean force) {
@@ -424,7 +423,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         updateMaterialCounts();
         updateMachineState();
         if (Boolean.TRUE.equals(shownCraftReady)) {
-            Channel.CHANNEL.sendToServer(new ClientSewingAction(menu.containerId, selected.getId()));
+            PacketDistributor.sendToServer(new ClientSewingAction(menu.containerId, selected.id()));
         }
     }
 
@@ -470,7 +469,7 @@ public class SewingMachineScreen extends ApricityScreen implements MenuAccess<Ap
         super.onClose();
     }
 
-    private record RecipeEntry(SewingRecipe recipe, Element element, String searchText) {}
+    private record RecipeEntry(RecipeHolder<SewingRecipe> recipe, Element element, String searchText) {}
 
     private static final class MaterialView {
         private final SewingIngredient input;

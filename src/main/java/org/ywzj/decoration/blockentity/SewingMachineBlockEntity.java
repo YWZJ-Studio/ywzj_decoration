@@ -2,6 +2,7 @@ package org.ywzj.decoration.blockentity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleContainer;
@@ -43,16 +44,16 @@ public class SewingMachineBlockEntity extends BlockEntity implements MenuProvide
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (!output.isEmpty()) {
-            tag.put("Output", output.getItem(0).save(new CompoundTag()));
+            tag.put("Output", output.getItem(0).save(registries));
         }
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
-        output.setItem(0, tag.contains("Output") ? ItemStack.of(tag.getCompound("Output")) : ItemStack.EMPTY);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        output.setItem(0, tag.contains("Output") ? ItemStack.parseOptional(registries, tag.getCompound("Output")) : ItemStack.EMPTY);
     }
 }

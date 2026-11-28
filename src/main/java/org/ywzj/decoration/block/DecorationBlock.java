@@ -3,7 +3,7 @@ package org.ywzj.decoration.block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.InteractionHand;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,8 +23,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.ywzj.decoration.all.AllItems;
 import org.ywzj.decoration.blockentity.DecorationBlockEntity;
 
@@ -32,6 +32,13 @@ import javax.annotation.Nullable;
 import java.util.List;
 
 public class DecorationBlock extends BaseEntityBlock {
+    private static final MapCodec<DecorationBlock> CODEC = simpleCodec(DecorationBlock::new);
+
+    @Override
+    protected MapCodec<DecorationBlock> codec() {
+        return CODEC;
+    }
+
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
@@ -99,7 +106,7 @@ public class DecorationBlock extends BaseEntityBlock {
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
         if (level.getBlockEntity(pos) instanceof DecorationBlockEntity decoration) {
             return AllItems.createDecorationItemStack(decoration.getDisplayId());
         }
@@ -107,7 +114,7 @@ public class DecorationBlock extends BaseEntityBlock {
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level.getBlockEntity(pos) instanceof DecorationBlockEntity decoration) {
             if (!player.isShiftKeyDown()) {
                 if (level.isClientSide()) {

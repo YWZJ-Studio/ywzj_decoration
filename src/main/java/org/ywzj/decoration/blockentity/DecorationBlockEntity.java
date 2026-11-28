@@ -2,6 +2,7 @@ package org.ywzj.decoration.blockentity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -152,15 +153,14 @@ public class DecorationBlockEntity extends BlockEntity {
         return cachedShape;
     }
 
-    @Override
     public AABB getRenderBoundingBox() {
         float inflate = Math.abs(scale) + Math.abs(xOffset) + Math.abs(yOffset) + Math.abs(zOffset) + 1.0F;
         return new AABB(worldPosition).inflate(inflate);
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         if (displayId != null) {
             tag.putString(TAG_DISPLAY_ID, displayId.toString());
         }
@@ -174,8 +174,8 @@ public class DecorationBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
-        super.load(tag);
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         displayId = tag.contains(TAG_DISPLAY_ID) ? ResourceLocation.tryParse(tag.getString(TAG_DISPLAY_ID)) : null;
         scale = tag.contains(TAG_SCALE) ? tag.getFloat(TAG_SCALE) : 1.0F;
         xOffset = tag.getFloat(TAG_X_OFFSET);
@@ -188,27 +188,14 @@ public class DecorationBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag() {
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        saveAdditional(tag);
+        saveAdditional(tag, registries);
         return tag;
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag) {
-        load(tag);
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
-
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket packet) {
-        if (packet.getTag() != null) {
-            handleUpdateTag(packet.getTag());
-        }
-    }
-
 }

@@ -1,54 +1,43 @@
 package org.ywzj.decoration.recipe;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.GsonHelper;
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.common.crafting.CraftingHelper;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SewingRecipeSerializer implements RecipeSerializer<SewingRecipe> {
+    // Packs can specify a direct item/tag or a nested ingredient (including alternatives).
+    private static final MapCodec<Ingredient> INGREDIENT = Codec.mapEither(
+            Ingredient.CODEC_NONEMPTY.fieldOf("ingredient"), Ingredient.MAP_CODEC_NONEMPTY
+    ).xmap(either -> either.map(value -> value, value -> value), Either::left);
+    private static final MapCodec<SewingIngredient> MATERIAL = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            INGREDIENT.forGetter(SewingIngredient::ingredient),
+            Codec.intRange(1, 4096).optionalFieldOf("count", 1).forGetter(SewingIngredient::count)
+    ).apply(instance, SewingIngredient::new));
+    private static final MapCodec<SewingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+            ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SewingRecipe::result),
+            MATERIAL.codec().listOf(1, 64).fieldOf("materials").forGetter(SewingRecipe::getMaterials)
+    ).apply(instance, SewingRecipe::new));
+    private static final StreamCodec<RegistryFriendlyByteBuf, SewingIngredient> MATERIAL_STREAM = StreamCodec.composite(
+            Ingredient.CONTENTS_STREAM_CODEC, SewingIngredient::ingredient,
+            ByteBufCodecs.VAR_INT, SewingIngredient::count, SewingIngredient::new);
+    private static final StreamCodec<RegistryFriendlyByteBuf, SewingRecipe> STREAM = StreamCodec.composite(
+            ItemStack.STREAM_CODEC, SewingRecipe::result,
+            MATERIAL_STREAM.apply(ByteBufCodecs.list(64)), SewingRecipe::getMaterials, SewingRecipe::new);
 
     @Override
-    public SewingRecipe fromJson(ResourceLocation id, JsonObject json) {
-        ItemStack result = CraftingHelper.getItemStack(GsonHelper.getAsJsonObject(json, "result"), true);
-        List<SewingIngredient> materials = new ArrayList<>();
-        for (JsonElement element : GsonHelper.getAsJsonArray(json, "materials")) {
-            JsonObject material = GsonHelper.convertToJsonObject(element, "material");
-            Ingredient ingredient = Ingredient.fromJson(material.has("ingredient") ? material.get("ingredient") : material);
-            materials.add(new SewingIngredient(ingredient, GsonHelper.getAsInt(material, "count", 1)));
-        }
-        return new SewingRecipe(id, result, materials);
+    public MapCodec<SewingRecipe> codec() {
+        return CODEC;
     }
 
     @Override
-    public SewingRecipe fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
-        ItemStack result = buffer.readItem();
-        int size = buffer.readVarInt();
-        if (size < 1 || size > 64) {
-            throw new IllegalArgumentException("Invalid sewing material count: " + size);
-        }
-        List<SewingIngredient> materials = new ArrayList<>(size);
-        for (int i = 0; i < size; i++) {
-            materials.add(new SewingIngredient(Ingredient.fromNetwork(buffer), buffer.readVarInt()));
-        }
-        return new SewingRecipe(id, result, materials);
-    }
-
-    @Override
-    public void toNetwork(FriendlyByteBuf buffer, SewingRecipe recipe) {
-        buffer.writeItem(recipe.getResultItem(RegistryAccess.EMPTY));
-        buffer.writeVarInt(recipe.getMaterials().size());
-        for (SewingIngredient material : recipe.getMaterials()) {
-            material.ingredient().toNetwork(buffer);
-            buffer.writeVarInt(material.count());
-        }
+    public StreamCodec<RegistryFriendlyByteBuf, SewingRecipe> streamCodec() {
+        return STREAM;
     }
 }

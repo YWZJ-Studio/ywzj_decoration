@@ -14,8 +14,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.ywzj.decoration.client.resource.ClientAssetsManager;
 import org.ywzj.decoration.client.resource.display.BaseDisplay;
 import org.ywzj.decoration.client.resource.display.DecorationBedrockModel;
@@ -68,7 +68,7 @@ public class DecorationItemRenderer extends BlockEntityWithoutLevelRenderer {
         // Keep the icon on the item's rotation pivot in every display context.
         poseStack.translate(0.0D, 0.0D, -0.5D);
         VertexConsumer iconBuffer = buffer.getBuffer(RenderType.entityTranslucent(texture));
-        ICON_MODEL.renderToBuffer(poseStack, iconBuffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+        ICON_MODEL.renderToBuffer(poseStack, iconBuffer, packedLight, packedOverlay);
     }
 
     public static void centerOnModel(PoseStack poseStack, DecorationBedrockModel model) {

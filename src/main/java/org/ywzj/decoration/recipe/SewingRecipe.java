@@ -1,6 +1,7 @@
 package org.ywzj.decoration.recipe;
 
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -14,13 +15,12 @@ import org.ywzj.decoration.item.DecorationItem;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class SewingRecipe implements Recipe<Inventory> {
+public class SewingRecipe implements Recipe<RecipeInput> {
 
-    private final ResourceLocation id;
     private final ItemStack result;
     private final List<SewingIngredient> materials;
 
-    public SewingRecipe(ResourceLocation id, ItemStack result, List<SewingIngredient> materials) {
+    public SewingRecipe(ItemStack result, List<SewingIngredient> materials) {
         if (!(result.getItem() instanceof DecorationItem) || result.isEmpty()
                 || result.getCount() > result.getMaxStackSize()) {
             throw new IllegalArgumentException("Sewing result must be a registered decoration item with a valid count");
@@ -28,7 +28,6 @@ public class SewingRecipe implements Recipe<Inventory> {
         if (materials.isEmpty() || materials.size() > 64) {
             throw new IllegalArgumentException("Sewing recipe requires between 1 and 64 materials");
         }
-        this.id = id;
         this.result = result.copy();
         this.materials = List.copyOf(materials);
     }
@@ -43,11 +42,15 @@ public class SewingRecipe implements Recipe<Inventory> {
 
     @Nullable
     public int[] planConsumption(Inventory inventory) {
-        int[] available = new int[inventory.items.size()];
+        return planConsumption(inventory.items.size(), inventory.items::get);
+    }
+
+    private int[] planConsumption(int slots, java.util.function.IntFunction<ItemStack> stackAt) {
+        int[] available = new int[slots];
         int[] required = materials.stream().mapToInt(SewingIngredient::count).toArray();
         boolean[][] matches = new boolean[available.length][required.length];
         for (int slot = 0; slot < available.length; slot++) {
-            ItemStack stack = inventory.items.get(slot);
+            ItemStack stack = stackAt.apply(slot);
             available[slot] = stack.getCount();
             for (int material = 0; material < required.length; material++) {
                 matches[slot][material] = materials.get(material).ingredient().test(stack);
@@ -57,12 +60,12 @@ public class SewingRecipe implements Recipe<Inventory> {
     }
 
     @Override
-    public boolean matches(Inventory inventory, Level level) {
-        return planConsumption(inventory) != null;
+    public boolean matches(RecipeInput inventory, Level level) {
+        return planConsumption(inventory.size(), inventory::getItem) != null;
     }
 
     @Override
-    public ItemStack assemble(Inventory inventory, RegistryAccess registryAccess) {
+    public ItemStack assemble(RecipeInput inventory, HolderLookup.Provider registries) {
         return result.copy();
     }
 
@@ -72,13 +75,12 @@ public class SewingRecipe implements Recipe<Inventory> {
     }
 
     @Override
-    public ItemStack getResultItem(RegistryAccess registryAccess) {
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
         return result.copy();
     }
 
-    @Override
-    public ResourceLocation getId() {
-        return id;
+    public ItemStack result() {
+        return result.copy();
     }
 
     @Override

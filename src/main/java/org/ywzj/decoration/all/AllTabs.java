@@ -6,22 +6,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.function.Supplier;
 import org.ywzj.decoration.YwzjDecoration;
 import org.ywzj.decoration.resource.DecorationPackLoader;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 public class AllTabs {
 
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, YwzjDecoration.MOD_ID);
     public static final List<Supplier<? extends ItemLike>> MISC_ITEMS = new ArrayList<>();
 
-    public static final RegistryObject<CreativeModeTab> TAB_MISC = TABS.register("tab_misc", () ->
+    public static final Supplier<CreativeModeTab> TAB_MISC = TABS.register("tab_misc", () ->
             CreativeModeTab
                     .builder()
                     .title(Component.translatable("tab.misc"))
