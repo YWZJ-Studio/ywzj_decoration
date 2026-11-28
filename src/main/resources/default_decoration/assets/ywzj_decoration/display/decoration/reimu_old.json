@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/reimu_old.png",
+	"model": "ywzj_decoration:decoration/reimu_old",
+	"texture": "ywzj_decoration:textures/decoration/reimu_old.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.reimu_old"
+}

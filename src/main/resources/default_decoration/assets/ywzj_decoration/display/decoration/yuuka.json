@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/yuuka.png",
+	"model": "ywzj_decoration:decoration/yuuka",
+	"texture": "ywzj_decoration:textures/decoration/yuuka.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.yuuka"
+}

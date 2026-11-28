@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/keine_hakutaku.png",
+	"model": "ywzj_decoration:decoration/keine_hakutaku",
+	"texture": "ywzj_decoration:textures/decoration/keine_hakutaku.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.keine_hakutaku"
+}

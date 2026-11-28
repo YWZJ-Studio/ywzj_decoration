@@ -2,8 +2,8 @@
     "namespace": "ywzj_decoration",
     "title": "decoration_pack.ywzj_decoration",
     "description": "decoration_pack.ywzj_decoration.desc",
-    "version": "0.1.0",
-    "date": "2026-10-14",
+    "version": "0.1.1",
+    "date": "2026-11-28",
     "license": "All Rights Reserved",
     "authors": ["YWZJ"],
     "dependencies": {}

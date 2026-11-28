@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/singyoku_female.png",
+	"model": "ywzj_decoration:decoration/singyoku_female",
+	"texture": "ywzj_decoration:textures/decoration/singyoku_female.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.singyoku_female"
+}

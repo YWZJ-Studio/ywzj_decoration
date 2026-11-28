@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/yuugenmagan.png",
+	"model": "ywzj_decoration:decoration/yuugenmagan",
+	"texture": "ywzj_decoration:textures/decoration/yuugenmagan.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.yuugenmagan"
+}

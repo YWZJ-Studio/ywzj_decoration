@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/kanako.png",
+	"model": "ywzj_decoration:decoration/kanako",
+	"texture": "ywzj_decoration:textures/decoration/kanako.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.kanako"
+}

@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/aya_mountain_of_faith.png",
+	"model": "ywzj_decoration:decoration/aya_mountain_of_faith",
+	"texture": "ywzj_decoration:textures/decoration/aya_mountain_of_faith.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.aya_mountain_of_faith"
+}
