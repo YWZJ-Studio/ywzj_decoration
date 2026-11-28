@@ -17,7 +17,7 @@ import org.ywzj.decoration.resource.DecorationPackLoader;
 public class YwzjDecoration {
 
     public static final String MOD_ID = "ywzj_decoration";
-    public static final String PROTOCOL = "2.0";
+    public static final String PROTOCOL = "2.1";
     public static final String CHANNEL = "ywzj_decoration_channel";
     public static final Logger LOGGER = LogManager.getLogger(YwzjDecoration.class);
 

@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/satsuki",
 	"texture": "ywzj_decoration:textures/decoration/satsuki.png",
 	"animations": "ywzj_decoration:decoration/satsuki.animation",
-	"description": "冴月麟FUMO"
+	"description": "item.ywzj_decoration.satsuki"
 }

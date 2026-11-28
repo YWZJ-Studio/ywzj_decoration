@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/letty",
 	"texture": "ywzj_decoration:textures/decoration/letty.png",
 	"animations": "ywzj_decoration:decoration/letty.animation",
-	"description": "蕾蒂FUMO"
+	"description": "item.ywzj_decoration.letty"
 }

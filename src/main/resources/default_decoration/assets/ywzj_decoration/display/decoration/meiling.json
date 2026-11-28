@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/meiling",
 	"texture": "ywzj_decoration:textures/decoration/meiling.png",
 	"animations": "ywzj_decoration:decoration/meiling.animation",
-	"description": "红美铃FUMO"
+	"description": "item.ywzj_decoration.meiling"
 }

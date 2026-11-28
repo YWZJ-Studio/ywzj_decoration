@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/reisen",
   "texture": "ywzj_decoration:textures/decoration/reisen.png",
   "animations": "ywzj_decoration:decoration/reisen.animation",
-  "description": "铃仙FUMO"
+  "description": "item.ywzj_decoration.reisen"
 }

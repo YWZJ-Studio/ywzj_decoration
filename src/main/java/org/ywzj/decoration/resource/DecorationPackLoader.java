@@ -45,8 +45,6 @@ public enum DecorationPackLoader implements RepositorySource {
     public PackType packType;
     private static final String PACK_META_FILE = "decoration_pack.meta.json";
     private static final String DEFAULT_DECORATION_PACK_PATH = "default_decoration";
-    private static final byte[] SEWN_ITEM_MODEL_JSON =
-            "{\"parent\":\"ywzj_decoration:shared/sewn_decoration\"}".getBytes(StandardCharsets.UTF_8);
     private static final Path DECORATION_PACKS_PATH = FMLPaths.GAMEDIR.get().resolve("limitless_decoration");
     private static final Path DECORATION_PACKS_BACKUP_PATH = FMLPaths.GAMEDIR.get().resolve("limitless_decoration_backup");
     private List<DecorationPack> decorationPacks = List.of();
@@ -113,13 +111,13 @@ public enum DecorationPackLoader implements RepositorySource {
         List<Pack> packs = new ArrayList<>();
         List<PathPackResources> extensionPacks = new ArrayList<>();
         for (DecorationPack decorationPack : decorationPacks) {
-            Set<ResourceLocation> itemModels = new LinkedHashSet<>();
-            for (ResourceLocation displayId : decorationPack.listDecorations()) {
-                itemModels.add(new ResourceLocation(displayId.getNamespace(), "models/item/" + displayId.getPath() + ".json"));
-            }
             PathPackResources packResources = new PathPackResources(decorationPack.meta.getNamespace(), false, decorationPack.path) {
 
                 private final SecureJar secureJar = SecureJar.from(decorationPack.path);
+                private final Map<ResourceLocation, byte[]> generatedResources = packType == PackType.CLIENT_RESOURCES
+                        ? DecorationItemModelResources.create(decorationPack.listDecorations(),
+                                location -> super.getResource(PackType.CLIENT_RESOURCES, location))
+                        : Map.of();
 
                 protected Path resolve(String... paths) {
                     if (paths.length < 1) {
@@ -130,21 +128,33 @@ public enum DecorationPackLoader implements RepositorySource {
                 }
 
                 public IoSupplier<InputStream> getResource(PackType type, ResourceLocation location) {
-                    IoSupplier<InputStream> resource = super.getResource(type, location);
-                    if (resource == null && type == PackType.CLIENT_RESOURCES && itemModels.contains(location)) {
-                        return () -> new ByteArrayInputStream(SEWN_ITEM_MODEL_JSON);
+                    byte[] generated = type == PackType.CLIENT_RESOURCES ? generatedResources.get(location) : null;
+                    if (generated != null) {
+                        return () -> new ByteArrayInputStream(generated);
                     }
-                    return resource;
+                    return super.getResource(type, location);
+                }
+
+                public Set<String> getNamespaces(PackType type) {
+                    Set<String> namespaces = new HashSet<>(super.getNamespaces(type));
+                    if (type == PackType.CLIENT_RESOURCES) {
+                        generatedResources.keySet().forEach(location -> namespaces.add(location.getNamespace()));
+                    }
+                    return namespaces;
                 }
 
                 public void listResources(PackType type, String namespace, String path, ResourceOutput resourceOutput) {
-                    super.listResources(type, namespace, path, resourceOutput);
+                    super.listResources(type, namespace, path, (location, resource) -> {
+                        if (type != PackType.CLIENT_RESOURCES || !generatedResources.containsKey(location)) {
+                            resourceOutput.accept(location, resource);
+                        }
+                    });
                     if (type == PackType.CLIENT_RESOURCES) {
                         String prefix = path.isEmpty() ? "" : path + "/";
-                        for (ResourceLocation location : itemModels) {
-                            if (location.getNamespace().equals(namespace) && location.getPath().startsWith(prefix)
-                                    && super.getResource(type, location) == null) {
-                                resourceOutput.accept(location, () -> new ByteArrayInputStream(SEWN_ITEM_MODEL_JSON));
+                        for (Map.Entry<ResourceLocation, byte[]> entry : generatedResources.entrySet()) {
+                            ResourceLocation location = entry.getKey();
+                            if (location.getNamespace().equals(namespace) && location.getPath().startsWith(prefix)) {
+                                resourceOutput.accept(location, () -> new ByteArrayInputStream(entry.getValue()));
                             }
                         }
                     }

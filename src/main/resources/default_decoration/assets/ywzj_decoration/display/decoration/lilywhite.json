@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/lilywhite",
 	"texture": "ywzj_decoration:textures/decoration/lilywhite.png",
 	"animations": "ywzj_decoration:decoration/lilywhite.animation",
-	"description": "莉莉霍瓦特FUMO"
+	"description": "item.ywzj_decoration.lilywhite"
 }

@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/mokou",
   "texture": "ywzj_decoration:textures/decoration/mokou.png",
   "animations": "ywzj_decoration:decoration/mokou.animation",
-  "description": "藤原妹红FUMO"
+  "description": "item.ywzj_decoration.mokou"
 }

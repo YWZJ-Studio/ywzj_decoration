@@ -12,6 +12,9 @@ public class DecorationData {
     @SerializedName("length")
     private float length = 1.0F;
 
+    @SerializedName("height")
+    private float height = 1.0F;
+
     public float getWidth() {
         return Math.max(0.0625F, width);
     }
@@ -21,7 +24,7 @@ public class DecorationData {
     }
 
     public float getHeight() {
-        return Math.max(getWidth(), getLength());
+        return Math.max(0.0625F, height);
     }
 
     public void setWidth(float width) {
@@ -30,6 +33,10 @@ public class DecorationData {
 
     public void setLength(float length) {
         this.length = length;
+    }
+
+    public void setHeight(float height) {
+        this.height = height;
     }
 
 }

@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/youmu",
   "texture": "ywzj_decoration:textures/decoration/youmu.png",
   "animations": "ywzj_decoration:decoration/youmu.animation",
-  "description": "魂魄妖梦FUMO"
+  "description": "item.ywzj_decoration.youmu"
 }

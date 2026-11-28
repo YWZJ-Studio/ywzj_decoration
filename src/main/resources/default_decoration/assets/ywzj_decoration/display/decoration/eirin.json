@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/eirin",
   "texture": "ywzj_decoration:textures/decoration/eirin.png",
   "animations": "ywzj_decoration:decoration/eirin.animation",
-  "description": "八意永琳FUMO"
+  "description": "item.ywzj_decoration.eirin"
 }

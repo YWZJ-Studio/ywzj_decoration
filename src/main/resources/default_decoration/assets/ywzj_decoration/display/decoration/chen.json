@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/chen",
 	"texture": "ywzj_decoration:textures/decoration/chen.png",
 	"animations": "ywzj_decoration:decoration/chen.animation",
-	"description": "橙FUMO"
+	"description": "item.ywzj_decoration.chen"
 }

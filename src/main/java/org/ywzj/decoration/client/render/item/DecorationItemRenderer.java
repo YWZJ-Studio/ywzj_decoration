@@ -3,7 +3,6 @@ package org.ywzj.decoration.client.render.item;
 import com.github.mcmodderanchor.simplebedrockmodel.v1.client.model.SlotModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -49,11 +48,7 @@ public class DecorationItemRenderer extends BlockEntityWithoutLevelRenderer {
                 DecorationBedrockModel model = display.getModel();
                 ResourceLocation texture = display.getTexture();
                 if (slotTexture != null) {
-                    if (transformType != ItemDisplayContext.GUI) {
-                        poseStack.mulPose(Axis.YN.rotationDegrees(-45.0F));
-                    }
-                    VertexConsumer slotBuffer = buffer.getBuffer(RenderType.entityTranslucent(slotTexture));
-                    ICON_MODEL.renderToBuffer(poseStack, slotBuffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+                    renderIcon(poseStack, buffer, slotTexture, packedLight, packedOverlay);
                     return;
                 } else if (model != null && texture != null && model.hasBakedModel()) {
                     centerOnModel(poseStack, model);
@@ -61,11 +56,19 @@ public class DecorationItemRenderer extends BlockEntityWithoutLevelRenderer {
                     return;
                 }
             }
-            VertexConsumer fallbackBuffer = buffer.getBuffer(RenderType.entityTranslucent(MissingTextureAtlasSprite.getLocation()));
-            ICON_MODEL.renderToBuffer(poseStack, fallbackBuffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
+            renderIcon(poseStack, buffer, MissingTextureAtlasSprite.getLocation(), packedLight, packedOverlay);
         } finally {
             poseStack.popPose();
         }
+    }
+
+    private static void renderIcon(PoseStack poseStack, MultiBufferSource buffer, ResourceLocation texture,
+                                   int packedLight, int packedOverlay) {
+        // SlotModel is centered in X/Y, but its texture plane lies at Z = 8/16.
+        // Keep the icon on the item's rotation pivot in every display context.
+        poseStack.translate(0.0D, 0.0D, -0.5D);
+        VertexConsumer iconBuffer = buffer.getBuffer(RenderType.entityTranslucent(texture));
+        ICON_MODEL.renderToBuffer(poseStack, iconBuffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     public static void centerOnModel(PoseStack poseStack, DecorationBedrockModel model) {

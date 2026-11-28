@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/alice",
 	"texture": "ywzj_decoration:textures/decoration/alice.png",
 	"animations": "ywzj_decoration:decoration/alice.animation",
-	"description": "爱丽丝FUMO"
+	"description": "item.ywzj_decoration.alice"
 }

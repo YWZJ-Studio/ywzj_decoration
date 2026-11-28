@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/remilia",
 	"texture": "ywzj_decoration:textures/decoration/remilia.png",
 	"animations": "ywzj_decoration:decoration/remilia.animation",
-	"description": "蕾米莉亚FUMO"
+	"description": "item.ywzj_decoration.remilia"
 }

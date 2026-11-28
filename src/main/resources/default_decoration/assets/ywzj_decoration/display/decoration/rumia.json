@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/rumia",
 	"texture": "ywzj_decoration:textures/decoration/rumia.png",
 	"animations": "ywzj_decoration:decoration/rumia.animation",
-	"description": "露米娅FUMO"
+	"description": "item.ywzj_decoration.rumia"
 }

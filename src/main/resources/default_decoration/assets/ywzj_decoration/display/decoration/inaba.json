@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/inaba",
   "texture": "ywzj_decoration:textures/decoration/inaba.png",
   "animations": "ywzj_decoration:decoration/inaba.animation",
-  "description": "因幡帝FUMO"
+  "description": "item.ywzj_decoration.inaba"
 }

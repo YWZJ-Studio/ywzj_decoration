@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/daiyousei",
 	"texture": "ywzj_decoration:textures/decoration/daiyousei.png",
 	"animations": "ywzj_decoration:decoration/daiyousei.animation",
-	"description": "大妖精FUMO"
+	"description": "item.ywzj_decoration.daiyousei"
 }

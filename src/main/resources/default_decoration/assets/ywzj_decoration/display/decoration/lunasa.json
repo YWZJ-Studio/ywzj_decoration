@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/lunasa",
 	"texture": "ywzj_decoration:textures/decoration/lunasa.png",
 	"animations": "ywzj_decoration:decoration/lunasa.animation",
-	"description": "露娜萨FUMO"
+	"description": "item.ywzj_decoration.lunasa"
 }

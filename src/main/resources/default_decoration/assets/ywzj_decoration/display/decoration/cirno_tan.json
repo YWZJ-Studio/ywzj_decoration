@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/cirno",
 	"texture": "ywzj_decoration:textures/decoration/cirno_tan.png",
 	"animations": "ywzj_decoration:decoration/cirno_tan.animation",
-	"description": "琪露诺FUMO（晒黑）"
+	"description": "item.ywzj_decoration.cirno_tan"
 }

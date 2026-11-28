@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/ran",
   "texture": "ywzj_decoration:textures/decoration/ran.png",
   "animations": "ywzj_decoration:decoration/ran.animation",
-  "description": "八云蓝FUMO"
+  "description": "item.ywzj_decoration.ran"
 }

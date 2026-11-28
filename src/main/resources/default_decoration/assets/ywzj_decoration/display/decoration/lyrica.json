@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/lyrica",
   "texture": "ywzj_decoration:textures/decoration/lyrica.png",
   "animations": "ywzj_decoration:decoration/lyrica.animation",
-  "description": "莉莉卡FUMO"
+  "description": "item.ywzj_decoration.lyrica"
 }

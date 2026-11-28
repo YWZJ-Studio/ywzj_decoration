@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/keine",
   "texture": "ywzj_decoration:textures/decoration/keine.png",
   "animations": "ywzj_decoration:decoration/keine.animation",
-  "description": "上白泽慧音FUMO"
+  "description": "item.ywzj_decoration.keine"
 }

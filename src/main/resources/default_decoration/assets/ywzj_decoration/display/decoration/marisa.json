@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/marisa",
 	"texture": "ywzj_decoration:textures/decoration/marisa.png",
 	"animations": "ywzj_decoration:decoration/marisa.animation",
-	"description": "魔理沙FUMO"
+	"description": "item.ywzj_decoration.marisa"
 }

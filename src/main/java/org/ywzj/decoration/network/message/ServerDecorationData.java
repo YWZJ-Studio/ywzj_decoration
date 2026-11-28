@@ -30,6 +30,7 @@ public class ServerDecorationData {
         DecorationData data = new DecorationData();
         data.setWidth(buf.readFloat());
         data.setLength(buf.readFloat());
+        data.setHeight(buf.readFloat());
         return data;
     }
 
@@ -37,6 +38,7 @@ public class ServerDecorationData {
         buf.writeMap(data, FriendlyByteBuf::writeResourceLocation, (buffer, decorationData) -> {
             buffer.writeFloat(decorationData.getWidth());
             buffer.writeFloat(decorationData.getLength());
+            buffer.writeFloat(decorationData.getHeight());
         });
     }
 

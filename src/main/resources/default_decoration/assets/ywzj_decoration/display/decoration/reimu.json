@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/reimu",
 	"texture": "ywzj_decoration:textures/decoration/reimu.png",
 	"animations": "ywzj_decoration:decoration/reimu.animation",
-	"description": "博丽灵梦FUMO"
+	"description": "item.ywzj_decoration.reimu"
 }

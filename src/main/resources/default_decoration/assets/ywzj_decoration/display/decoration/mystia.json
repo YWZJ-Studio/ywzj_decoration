@@ -3,5 +3,5 @@
   "model": "ywzj_decoration:decoration/mystia",
   "texture": "ywzj_decoration:textures/decoration/mystia.png",
   "animations": "ywzj_decoration:decoration/mystia.animation",
-  "description": "米斯蒂娅FUMO"
+  "description": "item.ywzj_decoration.mystia"
 }

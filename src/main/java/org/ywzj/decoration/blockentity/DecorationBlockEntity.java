@@ -43,6 +43,8 @@ public class DecorationBlockEntity extends BlockEntity {
     private boolean shapeDirty = true;
     @Nullable
     private VoxelShape cachedShape;
+    @Nullable
+    private DecorationData cachedShapeData;
 
     public DecorationBlockEntity(BlockPos pos, BlockState state) {
         super(AllBlockEntities.DECORATION_BLOCK_ENTITY.get(), pos, state);
@@ -137,13 +139,14 @@ public class DecorationBlockEntity extends BlockEntity {
     }
 
     public VoxelShape getShape() {
-        if (cachedShape == null || shapeDirty) {
-            DecorationData data = Decorations.get(displayId);
+        DecorationData data = Decorations.get(displayId);
+        if (cachedShape == null || shapeDirty || cachedShapeData != data) {
             float halfWidth = data.getWidth() * Math.abs(scale) / 2.0F;
             float halfLength = data.getLength() * Math.abs(scale) / 2.0F;
             float height = data.getHeight() * Math.abs(scale);
             cachedShape = Shapes.box(0.5D - halfWidth, 0.0D, 0.5D - halfLength,
                     0.5D + halfWidth, height, 0.5D + halfLength);
+            cachedShapeData = data;
             shapeDirty = false;
         }
         return cachedShape;

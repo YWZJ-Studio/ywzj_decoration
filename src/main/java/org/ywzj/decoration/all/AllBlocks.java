@@ -23,6 +23,7 @@ public class AllBlocks {
                     .mapColor(MapColor.WOOL)
                     .sound(SoundType.WOOL)
                     .strength(0.5F)
+                    .dynamicShape()
                     .noOcclusion()
                     .isViewBlocking((state, level, pos) -> false)));
 

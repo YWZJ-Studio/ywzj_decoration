@@ -3,5 +3,5 @@
 	"model": "ywzj_decoration:decoration/sakuya",
 	"texture": "ywzj_decoration:textures/decoration/sakuya.png",
 	"animations": "ywzj_decoration:decoration/sakuya.animation",
-	"description": "十六夜咲夜FUMO"
+	"description": "item.ywzj_decoration.sakuya"
 }
