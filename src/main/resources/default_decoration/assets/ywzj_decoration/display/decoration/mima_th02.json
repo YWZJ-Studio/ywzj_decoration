@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/mima_th02",
+	"texture": "ywzj_decoration:textures/decoration/mima_th02.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.mima_th02"
+}

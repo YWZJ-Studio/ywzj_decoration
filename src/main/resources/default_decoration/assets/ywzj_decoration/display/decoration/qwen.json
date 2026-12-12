@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/qwen",
+	"texture": "ywzj_decoration:textures/decoration/qwen.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.qwen"
+}

@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/kimi",
+	"texture": "ywzj_decoration:textures/decoration/kimi.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.kimi"
+}

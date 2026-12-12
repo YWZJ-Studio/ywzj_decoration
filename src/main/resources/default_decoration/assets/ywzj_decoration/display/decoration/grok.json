@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/grok",
+	"texture": "ywzj_decoration:textures/decoration/grok.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.grok"
+}

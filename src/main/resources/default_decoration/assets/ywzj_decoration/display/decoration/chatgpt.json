@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/chatgpt",
+	"texture": "ywzj_decoration:textures/decoration/chatgpt.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.chatgpt"
+}

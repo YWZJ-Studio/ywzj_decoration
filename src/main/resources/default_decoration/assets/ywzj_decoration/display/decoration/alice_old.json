@@ -1,0 +1,6 @@
+{
+	"model": "ywzj_decoration:decoration/alice_old",
+	"texture": "ywzj_decoration:textures/decoration/alice_old.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.alice_old"
+}

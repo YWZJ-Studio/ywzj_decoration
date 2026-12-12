@@ -1,6 +1,8 @@
 {
   "decoration_pack.ywzj_decoration": "永无止境: 装饰 - 官方装饰包",
   "decoration_pack.ywzj_decoration.desc": "官方装饰包，内含所有 FUMO 玩偶",
+  "tab.ywzj_decoration.section.dongfang": "东方 Project",
+  "tab.ywzj_decoration.section.ai": "AI 娘",
   "item.ywzj_decoration.alice": "爱丽丝FUMO",
   "item.ywzj_decoration.chen": "橙FUMO",
   "item.ywzj_decoration.cirno_tan": "琪露诺FUMO（晒黑）",
@@ -58,5 +60,15 @@
   "item.ywzj_decoration.suwako": "洩矢诹访子FUMO",
   "item.ywzj_decoration.yukari_perfect_cherry_blossom": "八云紫FUMO（妖妖梦）",
   "item.ywzj_decoration.yuugenmagan": "幽幻魔眼FUMO",
-  "item.ywzj_decoration.yuuka": "风见幽香FUMO"
+  "item.ywzj_decoration.yuuka": "风见幽香FUMO",
+  "item.ywzj_decoration.chatgpt": "ChatGPT FUMO",
+  "item.ywzj_decoration.claude": "Claude FUMO",
+  "item.ywzj_decoration.deepseek": "大肥鱼 FUMO",
+  "item.ywzj_decoration.gemini": "Gemini FUMO",
+  "item.ywzj_decoration.glm": "GLM FUMO",
+  "item.ywzj_decoration.grok": "Grok FUMO",
+  "item.ywzj_decoration.kimi": "Kimi FUMO",
+  "item.ywzj_decoration.qwen": "Qwen FUMO",
+  "item.ywzj_decoration.alice_old": "爱丽丝FUMO（旧作）",
+  "item.ywzj_decoration.mima_th02": "魅魔FUMO（封魔录）"
 }
