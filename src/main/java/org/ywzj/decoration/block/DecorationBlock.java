@@ -3,6 +3,7 @@ package org.ywzj.decoration.block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.ywzj.decoration.all.AllItems;
+import org.ywzj.decoration.all.AllSounds;
 import org.ywzj.decoration.blockentity.DecorationBlockEntity;
 
 import javax.annotation.Nullable;
@@ -112,6 +114,9 @@ public class DecorationBlock extends BaseEntityBlock {
             if (!player.isShiftKeyDown()) {
                 if (level.isClientSide()) {
                     decoration.triggerAnimation();
+                } else {
+                    level.playSound(null, pos, AllSounds.FUMO_SQUEAKY.get(), SoundSource.PLAYERS,
+                            0.8F, 0.95F + level.random.nextFloat() * 0.15F);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide());
             }

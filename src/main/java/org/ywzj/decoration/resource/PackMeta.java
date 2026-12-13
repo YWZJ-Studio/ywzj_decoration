@@ -81,9 +81,11 @@ public class PackMeta {
 
     /**
      * title 语言键，decorations 该组的装饰 id
-     * 其余字段都是可选的横幅样式，缺省时由 SectionBanner 使用内置默认值
-     * align 取 left / middle/ right
-     * icon 是物品或 16x16 贴图的资源位置
+     * 其余字段都是可选的横幅样式，缺省表示该项不绘制
+     * background 支持颜色或贴图路径
+     * border / text_color 支持颜色，border 可为 null
+     * align 取 left / middle / right
+     * icon 是物品或 16x16 贴图的资源位置，icon_scale 取 0.01~2.0
      */
     public static class Section {
 

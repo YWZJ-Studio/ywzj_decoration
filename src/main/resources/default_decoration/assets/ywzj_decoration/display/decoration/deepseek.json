@@ -1,6 +1,8 @@
 {
+	"slot_texture": "ywzj_decoration:textures/slot/deepseek.png",
 	"model": "ywzj_decoration:decoration/deepseek",
 	"texture": "ywzj_decoration:textures/decoration/deepseek.png",
 	"animations": "ywzj_decoration:decoration/fumo.animation",
-	"description": "item.ywzj_decoration.deepseek"
+	"description": "item.ywzj_decoration.deepseek",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
 }

@@ -38,11 +38,8 @@ public final class SectionBanner extends CreativeModeTab {
 
     public static final int COLUMNS = 9;
     public static final int VISIBLE_ROWS = 5;
-
-    private static final int BANNER_BG = 0xC0101010;
-    private static final int BANNER_BORDER = 0xFFD9A441;
     private static final int BANNER_TEXT = 0xFFFFD75E;
-    private static final String DEFAULT_SECTION = "tab.ywzj_decoration.section.dongfang";
+    private static final String DEFAULT_SECTION = "tab.ywzj_decoration.section.touhou";
 
     private final Consumer<SectionOutput> populator;
     private List<Layout> layouts = List.of();
@@ -135,9 +132,11 @@ public final class SectionBanner extends CreativeModeTab {
                 YwzjDecoration.LOGGER.warn("装饰包 {} 有一个分组缺少 title 语言键，已跳过横幅并直接列出 {} 个装饰", namespace, items.size());
             } else {
                 String name = sectionName(title);
+                String background = section.getBackground();
                 output.section(Component.translatable(title),
-                        parseColor(section.getBackground(), BANNER_BG, name, "background"),
-                        parseColor(section.getBorder(), BANNER_BORDER, name, "border"),
+                        parseBackgroundColor(background, name),
+                        parseBackgroundTexture(background, name),
+                        parseOptionalColor(section.getBorder(), name, "border"),
                         parseColor(section.getTextColor(), BANNER_TEXT, name, "text_color"),
                         parseIcon(section.getIcon(), name),
                         parseIconScale(section.getIconScale(), name),
@@ -148,11 +147,12 @@ public final class SectionBanner extends CreativeModeTab {
     }
 
     /**
-     * 解析颜色：支持 "#RRGGBB" "#AARRGGBB" "0xAARRGGBB" 和十进制整数 宽容 "#0xAARRGGBB"
+     * 解析颜色：支持 "#RRGGBB" "#AARRGGBB" "0xAARRGGBB" 和十进制整数，宽容 "#0xAARRGGBB"
      */
-    private static int parseColor(@Nullable String raw, int fallback, String section, String field) {
+    @Nullable
+    private static Integer parseOptionalColor(@Nullable String raw, String section, String field) {
         if (raw == null || raw.isBlank()) {
-            return fallback;
+            return null;
         }
         String value = raw.trim();
         try {
@@ -173,10 +173,43 @@ public final class SectionBanner extends CreativeModeTab {
             }
             throw new NumberFormatException("需要 6 或 8 位十六进制");
         } catch (NumberFormatException exception) {
-            YwzjDecoration.LOGGER.warn("分组 {} 的 {}「{}」无法解析（支持 #RRGGBB、#AARRGGBB，也接受 #0xAARRGGBB / 0xAARRGGBB 或十进制），已回退到默认颜色",
+            YwzjDecoration.LOGGER.warn("分组 {} 的 {}「{}」无法解析（支持 #RRGGBB、#AARRGGBB、#0xAARRGGBB、0xAARRGGBB、十进制），已忽略该项",
                     section, field, raw);
-            return fallback;
+            return null;
         }
+    }
+
+    private static int parseColor(@Nullable String raw, int fallback, String section, String field) {
+        Integer color = parseOptionalColor(raw, section, field);
+        return color == null ? fallback : color;
+    }
+
+    @Nullable
+    private static Integer parseBackgroundColor(@Nullable String raw, String section) {
+        if (raw == null || raw.isBlank() || looksLikeTexture(raw.trim())) {
+            return null;
+        }
+        return parseOptionalColor(raw, section, "background");
+    }
+
+    @Nullable
+    private static ResourceLocation parseBackgroundTexture(@Nullable String raw, String section) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String value = raw.trim();
+        if (!looksLikeTexture(value)) {
+            return null;
+        }
+        ResourceLocation texture = ResourceLocation.tryParse(value);
+        if (texture == null) {
+            YwzjDecoration.LOGGER.warn("分组 {} 的 background「{}」不是合法的贴图路径，已忽略背景", section, raw);
+        }
+        return texture;
+    }
+
+    private static boolean looksLikeTexture(String value) {
+        return value.endsWith(".png") && value.contains(":");
     }
 
     private static String parseAlign(@Nullable String raw, String section) {
@@ -242,19 +275,32 @@ public final class SectionBanner extends CreativeModeTab {
                             @Nullable ResourceLocation wpicon,
                             float iconScale,
                             String align) {
+            section(text, bg, null, border, textColor, wpicon, iconScale, align);
+        }
+
+        public void section(Component text,
+                            @Nullable Integer bg,
+                            @Nullable ResourceLocation bgTexture,
+                            @Nullable Integer border,
+                            @Nullable Integer textColor,
+                            @Nullable ResourceLocation wpicon,
+                            float iconScale,
+                            String align) {
             int remainder = items.size() % COLUMNS;
             if (remainder != 0) {
                 for (int i = remainder; i < COLUMNS; i++) items.add(ItemStack.EMPTY);
             }
             int row = items.size() / COLUMNS;
-            layouts.add(new Layout(row, text, bg, border,
+            layouts.add(new Layout(row, text, bg, bgTexture, border,
                     textColor == null ? 0xFFFFFFFF : textColor, wpicon, iconScale, align));
             for (int i = 0; i < COLUMNS; i++) items.add(ItemStack.EMPTY);
         }
     }
 
     public record Layout(int row, Component text,
-                         @Nullable Integer bg, @Nullable Integer border,
+                         @Nullable Integer bg,
+                         @Nullable ResourceLocation bgTexture,
+                         @Nullable Integer border,
                          int textColor,
                          @Nullable ResourceLocation iconId,
                          float iconScale,
@@ -298,6 +344,9 @@ public final class SectionBanner extends CreativeModeTab {
             x -= 1;
             y -= 1;
             if (l.bg() != null) g.fill(x, y, x + width, y + height, l.bg());
+            if (l.bgTexture() != null) {
+                g.blit(l.bgTexture(), x, y, 0, 0, width, height, width, height);
+            }
             if (l.border() != null) {
                 g.fill(x, y, x + width, y + 1, l.border());
                 g.fill(x, y + height - 1, x + width, y + height, l.border());
@@ -347,7 +396,7 @@ public final class SectionBanner extends CreativeModeTab {
                 return (CreativeModeTab) f.get(null);
             } catch (Exception e) {
                 if (LOGGED_TAB_FAILURE.compareAndSet(false, true)) {
-                    YwzjDecoration.LOGGER.error("无法获取当前选中的创造模式页签（反射字段 CreativeModeInventoryScreen#f_98507_ 失败），装饰分组横幅不会显示：{}",
+                    YwzjDecoration.LOGGER.error("无法获取当前选中的创造模式页签，装饰分组横幅不会显示：{}",
                             e.toString());
                 }
                 return null;
@@ -361,7 +410,7 @@ public final class SectionBanner extends CreativeModeTab {
                 return f.getFloat(screen);
             } catch (Exception e) {
                 if (LOGGED_SCROLL_FAILURE.compareAndSet(false, true)) {
-                    YwzjDecoration.LOGGER.error("无法读取创造模式页签的滚动偏移（反射字段 CreativeModeInventoryScreen#f_98508_ 失败），分组横幅会与物品错位：{}",
+                    YwzjDecoration.LOGGER.error("无法读取创造模式页签的滚动偏移，分组横幅会与物品错位：{}",
                             e.toString());
                 }
                 return 0f;

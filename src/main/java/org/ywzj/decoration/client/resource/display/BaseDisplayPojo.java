@@ -20,4 +20,7 @@ public class BaseDisplayPojo {
     @SerializedName("description")
     public String description;
 
+    @SerializedName("item_description")
+    public String itemDescription;
+
 }

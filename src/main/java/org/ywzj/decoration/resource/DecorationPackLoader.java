@@ -26,10 +26,15 @@ import org.ywzj.decoration.util.GetJarResources;
 import org.ywzj.decoration.util.GsonUtil;
 
 import java.io.*;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -114,13 +119,62 @@ public enum DecorationPackLoader implements RepositorySource {
         }
         boolean versionOutdated = local.getVersion().compareTo(source.getVersion()) < 0;
         boolean metaChanged = !Arrays.equals(localBytes, sourceBytes);
-        if (versionOutdated || metaChanged) {
+        boolean assetsNewer = isSourcePackNewer(localMetaPath.getParent());
+        if (versionOutdated || metaChanged || assetsNewer) {
             YwzjDecoration.LOGGER.info(MARKER,
-                    "Default decoration pack is outdated (local version {}, mod version {}, decoration_pack.meta.json changed: {}), backing up the old copy and redeploying",
-                    local.getVersion(), source.getVersion(), metaChanged);
+                    "Default decoration pack is outdated (local version {}, mod version {}, meta changed: {}, newer assets: {}), backing up the old copy and redeploying",
+                    local.getVersion(), source.getVersion(), metaChanged, assetsNewer);
             return true;
         }
         return false;
+    }
+
+    private static boolean isSourcePackNewer(Path localPackPath) {
+        long sourceNewest = newestModifiedOfModPack();
+        return sourceNewest > 0L && sourceNewest > newestModified(localPackPath);
+    }
+
+    private static long newestModified(Path root) {
+        if (!Files.isDirectory(root)) {
+            return 0L;
+        }
+        try (Stream<Path> stream = Files.walk(root)) {
+            return stream.filter(Files::isRegularFile)
+                    .mapToLong(DecorationPackLoader::lastModified)
+                    .max()
+                    .orElse(0L);
+        } catch (IOException exception) {
+            return 0L;
+        }
+    }
+
+    private static long lastModified(Path path) {
+        try {
+            return Files.getLastModifiedTime(path).toMillis();
+        } catch (IOException exception) {
+            return 0L;
+        }
+    }
+
+    private static long newestModifiedOfModPack() {
+        URL url = YwzjDecoration.class.getResource("/" + DEFAULT_DECORATION_PACK_PATH);
+        if (url == null) {
+            return 0L;
+        }
+        try {
+            if ("file".equals(url.getProtocol())) {
+                return newestModified(Paths.get(url.toURI()));
+            }
+            URLConnection connection = url.openConnection();
+            connection.setUseCaches(false);
+            if (connection instanceof JarURLConnection jarConnection) {
+                return new File(jarConnection.getJarFile().getName()).lastModified();
+            }
+            return connection.getLastModified();
+        } catch (URISyntaxException | IOException exception) {
+            YwzjDecoration.LOGGER.warn(MARKER, "Failed to inspect default decoration pack timestamps", exception);
+            return 0L;
+        }
     }
 
     private static byte[] readModFileBytes(String path) {

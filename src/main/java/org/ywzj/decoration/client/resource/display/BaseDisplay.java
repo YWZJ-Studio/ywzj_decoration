@@ -20,6 +20,7 @@ public class BaseDisplay {
     protected ResourceLocation slotTexture;
     protected Map<String, BedrockAnimation> animations = Map.of();
     protected String description;
+    protected String itemDescription;
     protected BakerOptions bakerOptions;
 
     public BaseDisplay() {}
@@ -47,6 +48,7 @@ public class BaseDisplay {
             this.animations = Map.of();
         }
         this.description = pojo.description;
+        this.itemDescription = pojo.itemDescription;
     }
 
     @Nullable
@@ -99,6 +101,11 @@ public class BaseDisplay {
     @Nullable
     public String getDescription() {
         return description;
+    }
+
+    @Nullable
+    public String getItemDescription() {
+        return itemDescription;
     }
 
 }

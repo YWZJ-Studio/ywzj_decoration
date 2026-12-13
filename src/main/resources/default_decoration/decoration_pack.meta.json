@@ -8,10 +8,10 @@
     "authors": ["YWZJ"],
     "sections": [
         {
-            "title": "tab.ywzj_decoration.section.dongfang",
-            "background": "#0xFF8C3A2A",
-            "border": "#FFD9A441",
-            "text_color": "#FFFFD75E",
+            "title": "tab.ywzj_decoration.section.touhou",
+            "background": "ywzj_decoration:textures/gui/touhou.png",
+            "border": null,
+            "text_color": "#FFEC9D",
             "align": "middle",
             "icon": null,
             "icon_scale": null,
@@ -79,10 +79,10 @@
             ]
         },
         {
-            "title": "tab.ywzj_decoration.section.ai",
-            "background": "#0xFF31CFCC",
-            "border": "#FFD9A441",
-            "text_color": "#FFFFD75E",
+            "title": "tab.ywzj_decoration.section.extra",
+            "background": "ywzj_decoration:textures/gui/extra.png",
+            "border": null,
+            "text_color": "#FFEC9D",
             "align": "middle",
             "icon": null,
             "icon_scale": null,

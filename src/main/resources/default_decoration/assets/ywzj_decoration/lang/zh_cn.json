@@ -1,8 +1,8 @@
 {
   "decoration_pack.ywzj_decoration": "永无止境: 装饰 - 官方装饰包",
   "decoration_pack.ywzj_decoration.desc": "官方装饰包，内含所有 FUMO 玩偶",
-  "tab.ywzj_decoration.section.dongfang": "东方 Project",
-  "tab.ywzj_decoration.section.ai": "AI 娘",
+  "tab.ywzj_decoration.section.touhou": "东方 Project",
+  "tab.ywzj_decoration.section.extra": "额外内容",
   "item.ywzj_decoration.alice": "爱丽丝FUMO",
   "item.ywzj_decoration.chen": "橙FUMO",
   "item.ywzj_decoration.cirno_tan": "琪露诺FUMO（晒黑）",
@@ -70,5 +70,6 @@
   "item.ywzj_decoration.kimi": "Kimi FUMO",
   "item.ywzj_decoration.qwen": "Qwen FUMO",
   "item.ywzj_decoration.alice_old": "爱丽丝FUMO（旧作）",
-  "item.ywzj_decoration.mima_th02": "魅魔FUMO（封魔录）"
+  "item.ywzj_decoration.mima_th02": "魅魔FUMO（封魔录）",
+  "item.ywzj_decoration.credit.zipzippipe": "角色设计：zipzippipe"
 }

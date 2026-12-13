@@ -34,6 +34,7 @@ public class YwzjDecoration {
         AllMenus.register(modEventBus);
         AllRecipes.register(modEventBus);
         AllTabs.register(modEventBus);
+        AllSounds.register(modEventBus);
         modEventBus.register(Channel.class);
     }
 

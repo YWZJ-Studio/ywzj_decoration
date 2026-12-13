@@ -1,8 +1,8 @@
 {
   "decoration_pack.ywzj_decoration": "Limitless Decoration - Official Pack",
   "decoration_pack.ywzj_decoration.desc": "Official decoration pack, contains every FUMO doll",
-  "tab.ywzj_decoration.section.dongfang": "Touhou Project",
-  "tab.ywzj_decoration.section.ai": "AI Girls",
+  "tab.ywzj_decoration.section.touhou": "Touhou Project",
+  "tab.ywzj_decoration.section.extra": "Extra Content",
   "item.ywzj_decoration.alice": "Alice FUMO",
   "item.ywzj_decoration.chen": "Chen FUMO",
   "item.ywzj_decoration.cirno_tan": "Tanned Cirno FUMO",
@@ -70,5 +70,6 @@
   "item.ywzj_decoration.kimi": "Kimi FUMO",
   "item.ywzj_decoration.qwen": "Qwen FUMO",
   "item.ywzj_decoration.alice_old": "Alice FUMO (PC-98)",
-  "item.ywzj_decoration.mima_th02": "Mima FUMO (SoEW)"
+  "item.ywzj_decoration.mima_th02": "Mima FUMO (SoEW)",
+  "item.ywzj_decoration.credit.zipzippipe": "Character design: zipzippipe"
 }

@@ -1,6 +1,8 @@
 {
+	"slot_texture": "ywzj_decoration:textures/slot/qwen_fumo.png",
 	"model": "ywzj_decoration:decoration/qwen",
 	"texture": "ywzj_decoration:textures/decoration/qwen.png",
 	"animations": "ywzj_decoration:decoration/fumo.animation",
-	"description": "item.ywzj_decoration.qwen"
+	"description": "item.ywzj_decoration.qwen",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
 }

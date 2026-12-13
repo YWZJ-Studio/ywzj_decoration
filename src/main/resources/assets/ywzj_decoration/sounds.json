@@ -1,0 +1,12 @@
+{
+  "fumo_squeaky": {
+    "subtitle": "subtitles.ywzj_decoration.fumo_squeaky",
+    "sounds": [
+      {
+        "name": "ywzj_decoration:fumo_squeaky",
+        "stream": false,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

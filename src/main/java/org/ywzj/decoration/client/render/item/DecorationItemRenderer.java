@@ -39,6 +39,9 @@ public class DecorationItemRenderer extends BlockEntityWithoutLevelRenderer {
         if (!(itemStack.getItem() instanceof DecorationItem decorationItem)) {
             return;
         }
+        if (transformType == ItemDisplayContext.HEAD) {
+            return;
+        }
         BaseDisplay display = ClientAssetsManager.INSTANCE.getDecorationDisplay(decorationItem.getDisplayId()).orElse(null);
         poseStack.pushPose();
         try {
