@@ -1,0 +1,8 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/gemini_fumo.png",
+	"model": "ywzj_decoration:decoration/gemini",
+	"texture": "ywzj_decoration:textures/decoration/gemini.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.gemini",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
+}

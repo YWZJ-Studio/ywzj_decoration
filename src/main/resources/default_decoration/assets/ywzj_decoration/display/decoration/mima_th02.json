@@ -1,0 +1,7 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/mima_fumo_th02.png",
+	"model": "ywzj_decoration:decoration/mima_th02",
+	"texture": "ywzj_decoration:textures/decoration/mima_th02.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.mima_th02"
+}

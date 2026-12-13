@@ -35,12 +35,13 @@ public class AllTabs {
             String namespace = decorationPack.meta().getNamespace();
             List<ResourceLocation> decorations = decorationPack.listDecorations();
             TABS.register("tab_" + namespace, () ->
-                    CreativeModeTab
-                            .builder()
-                            .title(Component.translatable(decorationPack.meta().getTitle()))
-                            .icon(packIcon(decorationPack, decorations))
-                            .displayItems((displayParams, output) ->
-                                    decorations.forEach(displayId -> output.accept(AllItems.createDecorationItemStack(displayId))))
+                    SectionBanner
+                            .create(CreativeModeTab
+                                            .builder()
+                                            .title(Component.translatable(decorationPack.meta().getTitle()))
+                                            .icon(packIcon(decorationPack, decorations)),
+                                    output -> SectionBanner.populateBySections(output,
+                                            decorationPack.meta(), decorations))
                             .build());
         });
         TABS.register(eventBus);

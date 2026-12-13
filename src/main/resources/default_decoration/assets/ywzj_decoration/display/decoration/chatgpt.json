@@ -1,0 +1,8 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/chatgpt_fumo.png",
+	"model": "ywzj_decoration:decoration/chatgpt",
+	"texture": "ywzj_decoration:textures/decoration/chatgpt.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.chatgpt",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
+}

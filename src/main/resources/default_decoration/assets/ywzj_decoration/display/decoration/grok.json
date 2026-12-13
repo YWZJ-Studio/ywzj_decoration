@@ -1,0 +1,8 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/grok_fumo.png",
+	"model": "ywzj_decoration:decoration/grok",
+	"texture": "ywzj_decoration:textures/decoration/grok.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.grok",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
+}

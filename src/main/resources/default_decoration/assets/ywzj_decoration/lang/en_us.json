@@ -1,6 +1,8 @@
 {
   "decoration_pack.ywzj_decoration": "Limitless Decoration - Official Pack",
   "decoration_pack.ywzj_decoration.desc": "Official decoration pack, contains every FUMO doll",
+  "tab.ywzj_decoration.section.touhou": "Touhou Project",
+  "tab.ywzj_decoration.section.extra": "Extra Content",
   "item.ywzj_decoration.alice": "Alice FUMO",
   "item.ywzj_decoration.chen": "Chen FUMO",
   "item.ywzj_decoration.cirno_tan": "Tanned Cirno FUMO",
@@ -58,5 +60,16 @@
   "item.ywzj_decoration.suwako": "Suwako FUMO",
   "item.ywzj_decoration.yukari_perfect_cherry_blossom": "Yukari FUMO (Perfect Cherry Blossom)",
   "item.ywzj_decoration.yuugenmagan": "Yuugenmagan FUMO",
-  "item.ywzj_decoration.yuuka": "Yuuka FUMO"
+  "item.ywzj_decoration.yuuka": "Yuuka FUMO",
+  "item.ywzj_decoration.chatgpt": "ChatGPT FUMO",
+  "item.ywzj_decoration.claude": "Claude FUMO",
+  "item.ywzj_decoration.deepseek": "DeepSeek FUMO",
+  "item.ywzj_decoration.gemini": "Gemini FUMO",
+  "item.ywzj_decoration.glm": "GLM FUMO",
+  "item.ywzj_decoration.grok": "Grok FUMO",
+  "item.ywzj_decoration.kimi": "Kimi FUMO",
+  "item.ywzj_decoration.qwen": "Qwen FUMO",
+  "item.ywzj_decoration.alice_old": "Alice FUMO (PC-98)",
+  "item.ywzj_decoration.mima_th02": "Mima FUMO (SoEW)",
+  "item.ywzj_decoration.credit.zipzippipe": "Character design: zipzippipe"
 }

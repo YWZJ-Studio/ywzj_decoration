@@ -26,10 +26,15 @@ import org.ywzj.decoration.util.GetJarResources;
 import org.ywzj.decoration.util.GsonUtil;
 
 import java.io.*;
+import java.net.JarURLConnection;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -81,19 +86,9 @@ public enum DecorationPackLoader implements RepositorySource {
     private void checkDefaultDecorationPack() {
         Path defaultDecorationPackPath = DECORATION_PACKS_PATH.resolve(DEFAULT_DECORATION_PACK_PATH);
         if (Files.isDirectory(defaultDecorationPackPath)) {
-            try (InputStream streamExist = Files.newInputStream(defaultDecorationPackPath.resolve(PACK_META_FILE))) {
-                PackMeta packMetaExist = GsonUtil.GSON.fromJson(new InputStreamReader(streamExist, StandardCharsets.UTF_8), PackMeta.class);
-                if (packMetaExist != null) {
-                    String versionExist = packMetaExist.getVersion();
-                    try (InputStream streamJar = GetJarResources.readModFile("/" + DEFAULT_DECORATION_PACK_PATH + "/" + PACK_META_FILE)) {
-                        PackMeta packMetaJar = GsonUtil.GSON.fromJson(new InputStreamReader(streamJar, StandardCharsets.UTF_8), PackMeta.class);
-                        if (packMetaJar != null) {
-                            String versionJar = packMetaJar.getVersion();
-                            if (versionExist.compareTo(versionJar) >= 0) {
-                                return;
-                            }
-                        }
-                    }
+            try {
+                if (!isDefaultDecorationPackOutdated(defaultDecorationPackPath.resolve(PACK_META_FILE))) {
+                    return;
                 }
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
                 String timestamp = LocalDateTime.now().format(formatter);
@@ -101,10 +96,94 @@ public enum DecorationPackLoader implements RepositorySource {
                         DECORATION_PACKS_BACKUP_PATH.resolve(DEFAULT_DECORATION_PACK_PATH + "_" + timestamp));
                 GetJarResources.deleteFiles(defaultDecorationPackPath);
             } catch (Exception exception) {
-                exception.printStackTrace();
+                YwzjDecoration.LOGGER.warn(MARKER, "Failed to refresh default decoration pack, redeploying it", exception);
             }
         }
         GetJarResources.copyModDirectory("/" + DEFAULT_DECORATION_PACK_PATH, defaultDecorationPackPath);
+    }
+
+    //刷新本地资源
+    private static boolean isDefaultDecorationPackOutdated(Path localMetaPath) throws IOException {
+        if (!Files.isRegularFile(localMetaPath)) {
+            return true;
+        }
+        byte[] localBytes = Files.readAllBytes(localMetaPath);
+        byte[] sourceBytes = readModFileBytes("/" + DEFAULT_DECORATION_PACK_PATH + "/" + PACK_META_FILE);
+        if (sourceBytes == null) {
+            return false;
+        }
+        PackMeta local = GsonUtil.GSON.fromJson(new String(localBytes, StandardCharsets.UTF_8), PackMeta.class);
+        PackMeta source = GsonUtil.GSON.fromJson(new String(sourceBytes, StandardCharsets.UTF_8), PackMeta.class);
+        if (local == null || source == null) {
+            return true;
+        }
+        boolean versionOutdated = local.getVersion().compareTo(source.getVersion()) < 0;
+        boolean metaChanged = !Arrays.equals(localBytes, sourceBytes);
+        boolean assetsNewer = isSourcePackNewer(localMetaPath.getParent());
+        if (versionOutdated || metaChanged || assetsNewer) {
+            YwzjDecoration.LOGGER.info(MARKER,
+                    "Default decoration pack is outdated (local version {}, mod version {}, meta changed: {}, newer assets: {}), backing up the old copy and redeploying",
+                    local.getVersion(), source.getVersion(), metaChanged, assetsNewer);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean isSourcePackNewer(Path localPackPath) {
+        long sourceNewest = newestModifiedOfModPack();
+        return sourceNewest > 0L && sourceNewest > newestModified(localPackPath);
+    }
+
+    private static long newestModified(Path root) {
+        if (!Files.isDirectory(root)) {
+            return 0L;
+        }
+        try (Stream<Path> stream = Files.walk(root)) {
+            return stream.filter(Files::isRegularFile)
+                    .mapToLong(DecorationPackLoader::lastModified)
+                    .max()
+                    .orElse(0L);
+        } catch (IOException exception) {
+            return 0L;
+        }
+    }
+
+    private static long lastModified(Path path) {
+        try {
+            return Files.getLastModifiedTime(path).toMillis();
+        } catch (IOException exception) {
+            return 0L;
+        }
+    }
+
+    private static long newestModifiedOfModPack() {
+        URL url = YwzjDecoration.class.getResource("/" + DEFAULT_DECORATION_PACK_PATH);
+        if (url == null) {
+            return 0L;
+        }
+        try {
+            if ("file".equals(url.getProtocol())) {
+                return newestModified(Paths.get(url.toURI()));
+            }
+            URLConnection connection = url.openConnection();
+            connection.setUseCaches(false);
+            if (connection instanceof JarURLConnection jarConnection) {
+                return new File(jarConnection.getJarFile().getName()).lastModified();
+            }
+            return connection.getLastModified();
+        } catch (URISyntaxException | IOException exception) {
+            YwzjDecoration.LOGGER.warn(MARKER, "Failed to inspect default decoration pack timestamps", exception);
+            return 0L;
+        }
+    }
+
+    private static byte[] readModFileBytes(String path) {
+        try (InputStream stream = GetJarResources.readModFile(path)) {
+            return stream == null ? null : stream.readAllBytes();
+        } catch (IOException exception) {
+            YwzjDecoration.LOGGER.warn(MARKER, "Failed to read {}", path, exception);
+            return null;
+        }
     }
 
     private List<Pack> decorationPacksAsResource() {

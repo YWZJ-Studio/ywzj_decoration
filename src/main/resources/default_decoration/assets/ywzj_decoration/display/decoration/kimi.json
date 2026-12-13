@@ -1,0 +1,8 @@
+{
+	"slot_texture": "ywzj_decoration:textures/slot/kimi_fumo.png",
+	"model": "ywzj_decoration:decoration/kimi",
+	"texture": "ywzj_decoration:textures/decoration/kimi.png",
+	"animations": "ywzj_decoration:decoration/fumo.animation",
+	"description": "item.ywzj_decoration.kimi",
+	"item_description": "item.ywzj_decoration.credit.zipzippipe"
+}
