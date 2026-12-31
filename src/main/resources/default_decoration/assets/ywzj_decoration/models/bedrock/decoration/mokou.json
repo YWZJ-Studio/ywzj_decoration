@@ -13,8 +13,8 @@
 			"bones": [
 				{
 					"name": "root",
-					"rotation": [0, 180, 0],
 					"pivot": [0, 3.8, 0],
+					"rotation": [0, 180, 0],
 					"cubes": [
 						{"origin": [-3.5, 4.8, -3], "size": [7, 4, 5], "uv": [44, 0]},
 						{"origin": [-3.5, 4.8, -3], "size": [7, 4, 5], "inflate": 0.2, "uv": [38, 38]},

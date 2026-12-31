@@ -37,22 +37,6 @@
 					]
 				},
 				{
-					"name": "back",
-					"parent": "head",
-					"pivot": [3, 4, 2]
-				},
-				{
-					"name": "sword",
-					"parent": "back",
-					"pivot": [2.13608, 6.4689, 2.5],
-					"rotation": [0, 0, 5]
-				},
-				{
-					"name": "spirit",
-					"parent": "back",
-					"pivot": [2.75816, 3.66446, 3.5]
-				},
-				{
 					"name": "hat",
 					"parent": "head",
 					"pivot": [-7.7, 16.65, -1.4],

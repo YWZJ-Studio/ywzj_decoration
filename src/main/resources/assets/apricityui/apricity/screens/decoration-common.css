@@ -92,6 +92,6 @@ body.ore-theme.decoration-settings-screen .navbar-brand {
 
 .ore-theme .decoration-name {
     color: #ffffff;
-    font-family: OreDisplay, "Microsoft YaHei";
+    font-family: OreDisplay, "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
     font-size: 17px;
 }
